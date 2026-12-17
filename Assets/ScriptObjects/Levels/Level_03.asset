@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 200a5f745b8731e498999051233b5f7e, type: 3}
+  m_Name: Level_03
+  m_EditorClassIdentifier: 
+  levelNumber: 3
+  boardConfig: {fileID: 11400000, guid: d7dd32794d7b2d24aa357761cad7a4b2, type: 2}
+  rows: 5
+  cols: 5
+  timeLimit: 90
+  maxMoves: 0
+  voidCells: []
+  blockedCells:
+  - {x: 2, y: 2}
+  exits:
+  - wall: 0
+    startIndex: 0
+    length: 2
+    wallCoord: 4
+    color: 0
+  - wall: 3
+    startIndex: 3
+    length: 1
+    wallCoord: 4
+    color: 1
+  - wall: 1
+    startIndex: 3
+    length: 1
+    wallCoord: 0
+    color: 3
+  blocks:
+  - shape: {fileID: 11400000, guid: 6a0a2f5abfbbf3c4cb1b3e1b3697d7a8, type: 2}
+    color: 0
+    anchor: {x: 0, y: 1}
+    unlockCount: 0
+  - shape: {fileID: 11400000, guid: b3eab2e598667d045aa3e99e541e629c, type: 2}
+    color: 1
+    anchor: {x: 1, y: 3}
+    unlockCount: 0
+  - shape: {fileID: 11400000, guid: 4c7206f37b7d0e640b63c0e68dc888ae, type: 2}
+    color: 3
+    anchor: {x: 3, y: 0}
+    unlockCount: 0

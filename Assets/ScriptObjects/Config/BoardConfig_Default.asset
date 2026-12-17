@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6366b83e6bc261b4e91d5a2ec2c3bca1, type: 3}
+  m_Name: BoardConfig_Default
+  m_EditorClassIdentifier: 
+  cellSize: 1
+  cellSpacing: 0.05
+  dragMoveSpeed: 35
+  cellTilePrefab: {fileID: 3974353811983235336, guid: 0983a2f6fc29a6d4eadfbb115c9d949d, type: 3}
+  wallPrefab: {fileID: 5327368523408642928, guid: 47905bb7df926144e8dc97cd22268197, type: 3}
+  exitGatePrefab: {fileID: 6821541802013358034, guid: 28255abc4fc8fd645873c0325033ec65, type: 3}
+  obstaclePrefab: {fileID: 5519234395777459989, guid: cea059b1fe0649344a7e48ab4bab93ee, type: 3}
+  bridgeCellPrefab: {fileID: 0}
+  colorPalette:
+  - blockColor: 0
+    displayColor: {r: 0.92, g: 0.28, b: 0.28, a: 1}
+    material: {fileID: 0}
+  - blockColor: 1
+    displayColor: {r: 0.24, g: 0.56, b: 0.95, a: 1}
+    material: {fileID: 0}
+  - blockColor: 2
+    displayColor: {r: 0.25, g: 0.78, b: 0.42, a: 1}
+    material: {fileID: 0}
+  - blockColor: 3
+    displayColor: {r: 0.96, g: 0.8, b: 0.22, a: 1}
+    material: {fileID: 0}
+  - blockColor: 4
+    displayColor: {r: 0.65, g: 0.36, b: 0.9, a: 1}
+    material: {fileID: 0}
+  - blockColor: 5
+    displayColor: {r: 0.96, g: 0.54, b: 0.18, a: 1}
+    material: {fileID: 0}
