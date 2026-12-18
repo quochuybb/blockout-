@@ -71,7 +71,10 @@ namespace BlockOut.Core
         public static event Action OnRestartRequested;
         public static event Action OnNextLevelRequested;
         public static event Action OnReturnToMenuRequested;
+        public static event Action OnExitGameRequested;
+        public static event Action OnButtonClicked;
         public static event Action<PlayerInteractionData> OnPlayerInteracted;
+        public static event Action<bool> OnBlockMoved;
 
         public static event Action<GameState> OnGameStateChanged;
         public static event Action<LevelDataSO> OnLevelLoaded;
@@ -110,7 +113,10 @@ namespace BlockOut.Core
         public static void RaiseRestartRequested() => OnRestartRequested?.Invoke();
         public static void RaiseNextLevelRequested() => OnNextLevelRequested?.Invoke();
         public static void RaiseReturnToMenuRequested() => OnReturnToMenuRequested?.Invoke();
+        public static void RaiseExitGameRequested() => OnExitGameRequested?.Invoke();
+        public static void RaiseButtonClicked() => OnButtonClicked?.Invoke();
         public static void RaisePlayerInteracted(PlayerInteractionData data) => OnPlayerInteracted?.Invoke(data);
+        public static void RaiseBlockMoved(bool exitedGate) => OnBlockMoved?.Invoke(exitedGate);
 
         public static void RaiseGameStateChanged(GameState state) => OnGameStateChanged?.Invoke(state);
         public static void RaiseLevelLoaded(LevelDataSO data) => OnLevelLoaded?.Invoke(data);

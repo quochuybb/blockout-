@@ -83,13 +83,6 @@ namespace BlockOut.Data
             return IsInsideGrid(cell) && !voidCells.Contains(cell);
         }
 
-        public HashSet<Vector2Int> GetUnplayableCells()
-        {
-            var result = new HashSet<Vector2Int>(voidCells);
-            result.UnionWith(blockedCells);
-            return result;
-        }
-
         public bool ValidateLevel(out string errorMessage)
         {
             var voidSet = new HashSet<Vector2Int>();

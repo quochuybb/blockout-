@@ -9,7 +9,6 @@ namespace BlockOut.Data
         public string itemId = "item_id";
         public string itemName = "New Item";
         [TextArea(1, 3)] public string description = "Item effect description.";
-        public Sprite icon;
 
         [Header("Shop & Command")]
         [Min(0)] public int price = 50;

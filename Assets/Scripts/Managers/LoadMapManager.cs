@@ -313,6 +313,7 @@ namespace BlockOut.Managers
                     view = blockRoot.AddComponent<BlockView>();
                 }
                 view.Initialize(i, placement.color, config.dragMoveSpeed);
+                view.SetLocked(placement.unlockCount > 0);
 
                 _spawnedObjects.Add(blockRoot);
                 _spawnedBlocks[i] = view;

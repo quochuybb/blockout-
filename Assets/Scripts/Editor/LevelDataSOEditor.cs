@@ -15,6 +15,7 @@ namespace BlockOut.EditorTools
             BlockedCell,
             ExitGate,
             PlaceBlock,
+            LockBlock,
             MoveOrErase
         }
 
@@ -22,6 +23,7 @@ namespace BlockOut.EditorTools
         private BlockColor _selectedColor = BlockColor.Red;
         private int _gateLength = 1;
         private int _blockUnlockCount = 0;
+        private int _toolLockCount = 1;
         private BlockShapeSO _selectedShape;
 
         private readonly List<BlockShapeSO> _availableShapes = new List<BlockShapeSO>();
@@ -148,6 +150,7 @@ namespace BlockOut.EditorTools
             DrawToolTab(PaintTool.BlockedCell, "Obstacle");
             DrawToolTab(PaintTool.ExitGate, "Exit Gate");
             DrawToolTab(PaintTool.PlaceBlock, "Place Block");
+            DrawToolTab(PaintTool.LockBlock, "Lock (X)");
             DrawToolTab(PaintTool.MoveOrErase, "Move / Erase");
             EditorGUILayout.EndHorizontal();
 
@@ -174,6 +177,28 @@ namespace BlockOut.EditorTools
                     _blockUnlockCount = Mathf.Max(0, EditorGUILayout.IntField("Unlock Count (0 = Unlocked)", _blockUnlockCount));
                     DrawShapePicker();
                     EditorGUILayout.HelpBox("Click an empty cell to place selected shape, drag existing blocks to move, or drag a BlockShapeSO asset directly onto the grid. Right-Click deletes.", MessageType.None);
+                    break;
+
+                case PaintTool.LockBlock:
+                    _toolLockCount = EditorGUILayout.IntSlider("Lock Unlock Count", _toolLockCount, 0, 10);
+                    EditorGUILayout.BeginHorizontal();
+                    EditorGUILayout.PrefixLabel("Quick Lock");
+                    for (int preset = 0; preset <= 4; preset++)
+                    {
+                        Color prev = GUI.backgroundColor;
+                        if (_toolLockCount == preset)
+                        {
+                            GUI.backgroundColor = new Color(0.95f, 0.72f, 0.25f, 1f);
+                        }
+                        string presetLabel = preset == 0 ? "Unlock (0)" : $"X:{preset}";
+                        if (GUILayout.Button(presetLabel, GUILayout.Height(20f)))
+                        {
+                            _toolLockCount = preset;
+                        }
+                        GUI.backgroundColor = prev;
+                    }
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.HelpBox("Click any placed block on the grid to apply/toggle its Lock (X) count. Locked blocks display an X overlay in both the Editor and in-game until enough blocks are cleared.", MessageType.None);
                     break;
 
                 case PaintTool.MoveOrErase:
@@ -415,20 +440,39 @@ namespace BlockOut.EditorTools
 
                     Rect r = GetCellRect(boardRect, cell.x, cell.y, level.rows, cellPx, gap);
                     Rect fillRect = new Rect(r.x + 2f, r.y + 2f, r.width - 4f, r.height - 4f);
-                    EditorGUI.DrawRect(fillRect, baseCol);
+                    Color cellCol = block.unlockCount > 0
+                        ? Color.Lerp(baseCol, new Color(0.16f, 0.16f, 0.20f, 1f), 0.42f)
+                        : baseCol;
+                    EditorGUI.DrawRect(fillRect, cellCol);
 
                     if (occupiedSet.Contains(cell + Vector2Int.right))
                     {
-                        EditorGUI.DrawRect(new Rect(r.xMax - 2f, r.y + 2f, gap + 4f, r.height - 4f), baseCol);
+                        EditorGUI.DrawRect(new Rect(r.xMax - 2f, r.y + 2f, gap + 4f, r.height - 4f), cellCol);
                     }
                     if (occupiedSet.Contains(cell + Vector2Int.up))
                     {
-                        EditorGUI.DrawRect(new Rect(r.x + 2f, r.y - gap - 2f, r.width - 4f, gap + 4f), baseCol);
+                        EditorGUI.DrawRect(new Rect(r.x + 2f, r.y - gap - 2f, r.width - 4f, gap + 4f), cellCol);
+                    }
+
+                    if (block.unlockCount > 0)
+                    {
+                        float pad = Mathf.Max(7f, cellPx * 0.22f);
+                        Vector3 tl = new Vector3(r.x + pad, r.y + pad, 0f);
+                        Vector3 br = new Vector3(r.xMax - pad, r.yMax - pad, 0f);
+                        Vector3 tr = new Vector3(r.xMax - pad, r.y + pad, 0f);
+                        Vector3 bl = new Vector3(r.x + pad, r.yMax - pad, 0f);
+
+                        Handles.color = new Color(0.08f, 0.08f, 0.10f, 0.9f);
+                        Handles.DrawAAPolyLine(5f, tl, br);
+                        Handles.DrawAAPolyLine(5f, tr, bl);
+                        Handles.color = new Color(1f, 1f, 1f, 0.95f);
+                        Handles.DrawAAPolyLine(2.6f, tl, br);
+                        Handles.DrawAAPolyLine(2.6f, tr, bl);
                     }
 
                     if (cell == block.anchor)
                     {
-                        string text = block.unlockCount > 0 ? $"#{i + 1}\nL:{block.unlockCount}" : $"#{i + 1}";
+                        string text = block.unlockCount > 0 ? $"#{i + 1} (X:{block.unlockCount})" : $"#{i + 1}";
                         EditorGUI.DrawRect(new Rect(r.x + 2f, r.y + 2f, r.width - 4f, r.height - 4f), new Color(0f, 0f, 0f, 0.22f));
                         GUI.Label(r, text, blockLabelStyle);
                     }
@@ -488,6 +532,27 @@ namespace BlockOut.EditorTools
                         Rect r = GetCellRect(boardRect, c.x, c.y, level.rows, cellPx, gap);
                         EditorGUI.DrawRect(GetWallBarRect(r, wall, 8f, 3f), previewCol);
                     }
+                }
+                return;
+            }
+
+            if (_activeTool == PaintTool.LockBlock)
+            {
+                int hitIdx = FindBlockAtCell(level, hoveredCell);
+                if (hitIdx >= 0 && level.blocks[hitIdx].shape != null)
+                {
+                    List<Vector2Int> cells = level.blocks[hitIdx].shape.GetOccupiedCells(level.blocks[hitIdx].anchor);
+                    Color tint = new Color(1f, 0.85f, 0.25f, 0.35f);
+                    for (int i = 0; i < cells.Count; i++)
+                    {
+                        if (!level.IsInsideGrid(cells[i])) continue;
+                        Rect r = GetCellRect(boardRect, cells[i].x, cells[i].y, level.rows, cellPx, gap);
+                        EditorGUI.DrawRect(new Rect(r.x + 2f, r.y + 2f, r.width - 4f, r.height - 4f), tint);
+                    }
+                }
+                else
+                {
+                    EditorGUI.DrawRect(hoveredCellRect, new Color(1f, 1f, 1f, 0.12f));
                 }
                 return;
             }
@@ -666,6 +731,21 @@ namespace BlockOut.EditorTools
                             anchor = cell,
                             unlockCount = _blockUnlockCount
                         });
+                        EditorUtility.SetDirty(level);
+                        _lastSolveResult = null;
+                    }
+                    break;
+                }
+
+                case PaintTool.LockBlock:
+                {
+                    int hitBlock = FindBlockAtCell(level, cell);
+                    if (hitBlock >= 0)
+                    {
+                        Undo.RecordObject(level, "Toggle Block Lock");
+                        BlockPlacementData b = level.blocks[hitBlock];
+                        b.unlockCount = (_toolLockCount > 0 && b.unlockCount == _toolLockCount) ? 0 : _toolLockCount;
+                        level.blocks[hitBlock] = b;
                         EditorUtility.SetDirty(level);
                         _lastSolveResult = null;
                     }

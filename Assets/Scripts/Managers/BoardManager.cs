@@ -149,11 +149,31 @@ namespace BlockOut.Managers
                     {
                         Vector2Int outward = LevelDataSO.GetOutwardDirection(result.ExitWall);
                         view.PlayConsumeAnimation(targetWorld, outward, StepSize * 1.4f);
+                        RefreshBlockLockVisuals();
+                        GameEvents.RaiseBlockMoved(true);
                     }
                     else
                     {
                         view.SetTargetWorldPosition(targetWorld);
+                        GameEvents.RaiseBlockMoved(false);
                     }
+                }
+            }
+        }
+
+        private void RefreshBlockLockVisuals()
+        {
+            if (loadMapManager == null)
+            {
+                return;
+            }
+
+            foreach (KeyValuePair<int, BlockView> kvp in loadMapManager.SpawnedBlocks)
+            {
+                BlockView blockView = kvp.Value;
+                if (blockView != null && !blockView.IsConsuming)
+                {
+                    blockView.SetLocked(!_logic.CanPickUpBlock(kvp.Key));
                 }
             }
         }

@@ -23,7 +23,6 @@ namespace BlockOut.Data
         public GameObject wallPrefab;
         public GameObject exitGatePrefab;
         public GameObject obstaclePrefab;
-        public GameObject bridgeCellPrefab;
 
         public List<ColorPaletteEntry> colorPalette = new List<ColorPaletteEntry>();
 

@@ -19,6 +19,7 @@ namespace BlockOut.Managers
         [SerializeField] private BoardManager boardManager;
         [SerializeField] private BackendManager backendManager;
         [SerializeField] private RankedMatchManager rankedMatchManager;
+        [SerializeField] private SoundManager soundManager;
 
         private bool _hasTimeLimit;
         private float _remainingTime;
@@ -41,6 +42,7 @@ namespace BlockOut.Managers
             backendManager = EnsureManager(backendManager, "BackendManager");
             EnsureManager<ShopManager>(null, "ShopManager");
             rankedMatchManager = EnsureManager(rankedMatchManager, "RankedMatchManager");
+            soundManager = EnsureManager(soundManager, "SoundManager");
         }
 
         private void OnEnable()
@@ -51,6 +53,7 @@ namespace BlockOut.Managers
             GameEvents.OnRestartRequested += HandleRestartRequested;
             GameEvents.OnNextLevelRequested += HandleNextLevelRequested;
             GameEvents.OnReturnToMenuRequested += HandleReturnToMenuRequested;
+            GameEvents.OnExitGameRequested += HandleExitGameRequested;
             GameEvents.OnPlayerInteracted += HandlePlayerInteracted;
 
             GameEvents.OnRankedSearching += HandleRankedSearching;
@@ -68,6 +71,7 @@ namespace BlockOut.Managers
             GameEvents.OnRestartRequested -= HandleRestartRequested;
             GameEvents.OnNextLevelRequested -= HandleNextLevelRequested;
             GameEvents.OnReturnToMenuRequested -= HandleReturnToMenuRequested;
+            GameEvents.OnExitGameRequested -= HandleExitGameRequested;
             GameEvents.OnPlayerInteracted -= HandlePlayerInteracted;
 
             GameEvents.OnRankedSearching -= HandleRankedSearching;
@@ -257,6 +261,19 @@ namespace BlockOut.Managers
         }
 
         private void HandleRankedSearching(int waitSeconds) => SetState(GameState.Matchmaking);
+
+        private void HandleExitGameRequested()
+        {
+            StopWinDelay();
+            AbortRankedIfActive();
+            PlayerPrefs.Save();
+
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
 
         private void HandleCancelRankedMatch()
         {

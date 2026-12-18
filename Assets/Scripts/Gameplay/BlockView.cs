@@ -13,7 +13,9 @@ namespace BlockOut.Gameplay
 
         private SpriteRenderer[] _spriteRenderers;
         private int[] _baseSortingOrders;
+        private Color[] _baseColors;
         private Collider2D[] _colliders;
+        private GameObject _lockOverlayRoot;
 
         private Vector3 _baseScale;
         private float _baseZ;
@@ -37,14 +39,118 @@ namespace BlockOut.Gameplay
             _isConsuming = false;
             _isPickedUp = false;
 
+            if (_lockOverlayRoot != null)
+            {
+                Destroy(_lockOverlayRoot);
+                _lockOverlayRoot = null;
+            }
+
             _spriteRenderers = GetComponentsInChildren<SpriteRenderer>(true);
             _baseSortingOrders = new int[_spriteRenderers.Length];
+            _baseColors = new Color[_spriteRenderers.Length];
             for (int i = 0; i < _spriteRenderers.Length; i++)
             {
                 _baseSortingOrders[i] = _spriteRenderers[i].sortingOrder;
+                _baseColors[i] = _spriteRenderers[i].color;
             }
 
             _colliders = GetComponentsInChildren<Collider2D>(true);
+            BuildLockOverlay();
+            SetLocked(false);
+        }
+
+        public void SetLocked(bool locked)
+        {
+            if (_lockOverlayRoot != null)
+            {
+                _lockOverlayRoot.SetActive(locked && !_isConsuming);
+            }
+
+            if (_spriteRenderers == null || _baseColors == null)
+            {
+                return;
+            }
+
+            Color dimTarget = new Color(0.16f, 0.16f, 0.20f, 1f);
+            for (int i = 0; i < _spriteRenderers.Length; i++)
+            {
+                if (_spriteRenderers[i] != null)
+                {
+                    _spriteRenderers[i].color = locked
+                        ? Color.Lerp(_baseColors[i], dimTarget, 0.42f)
+                        : _baseColors[i];
+                }
+            }
+        }
+
+        private void BuildLockOverlay()
+        {
+            if (_spriteRenderers == null || _spriteRenderers.Length == 0)
+            {
+                return;
+            }
+
+            _lockOverlayRoot = new GameObject("LockXOverlay");
+            _lockOverlayRoot.transform.SetParent(transform, false);
+
+            for (int i = 0; i < _spriteRenderers.Length; i++)
+            {
+                SpriteRenderer part = _spriteRenderers[i];
+                if (part == null || part.sprite == null)
+                {
+                    continue;
+                }
+
+                Vector2 spriteSize = part.sprite.bounds.size;
+                float minDim = Mathf.Min(spriteSize.x, spriteSize.y);
+                if (minDim <= 0.001f)
+                {
+                    continue;
+                }
+
+                var cellMarker = new GameObject($"LockCell_{i}");
+                cellMarker.transform.SetParent(_lockOverlayRoot.transform, false);
+                cellMarker.transform.localPosition = part.transform == transform
+                    ? Vector3.zero
+                    : transform.InverseTransformPoint(part.transform.position);
+                cellMarker.transform.localRotation = part.transform == transform
+                    ? Quaternion.identity
+                    : Quaternion.Inverse(transform.rotation) * part.transform.rotation;
+                cellMarker.transform.localScale = part.transform == transform
+                    ? Vector3.one
+                    : part.transform.localScale;
+
+                float barLength = minDim * 0.72f;
+                float barThickness = minDim * 0.15f;
+                int baseOrder = _baseSortingOrders[i];
+
+                CreateCrossBar(cellMarker.transform, part.sprite, spriteSize, barLength * 1.08f, barThickness * 1.45f, 45f, new Color(0.10f, 0.10f, 0.12f, 0.92f), baseOrder + 2);
+                CreateCrossBar(cellMarker.transform, part.sprite, spriteSize, barLength * 1.08f, barThickness * 1.45f, -45f, new Color(0.10f, 0.10f, 0.12f, 0.92f), baseOrder + 2);
+                CreateCrossBar(cellMarker.transform, part.sprite, spriteSize, barLength, barThickness, 45f, Color.white, baseOrder + 3);
+                CreateCrossBar(cellMarker.transform, part.sprite, spriteSize, barLength, barThickness, -45f, Color.white, baseOrder + 3);
+            }
+        }
+
+        private static void CreateCrossBar(
+            Transform parent,
+            Sprite sprite,
+            Vector2 spriteSize,
+            float length,
+            float thickness,
+            float angleDeg,
+            Color tint,
+            int sortingOrder)
+        {
+            var bar = new GameObject($"Bar_{angleDeg}");
+            bar.transform.SetParent(parent, false);
+            bar.transform.localPosition = new Vector3(0f, 0f, -0.02f);
+            bar.transform.localRotation = Quaternion.Euler(0f, 0f, angleDeg);
+            bar.transform.localScale = new Vector3(length / spriteSize.x, thickness / spriteSize.y, 1f);
+
+            SpriteRenderer sr = bar.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite;
+            sr.color = tint;
+            sr.sortingOrder = sortingOrder;
         }
 
         public void SetPickedUp(bool pickedUp)
@@ -92,6 +198,7 @@ namespace BlockOut.Gameplay
 
             _isConsuming = true;
             _isPickedUp = false;
+            SetLocked(false);
 
             for (int i = 0; i < _colliders.Length; i++)
             {

@@ -971,10 +971,21 @@ namespace BlockOut.EditorTools
                 levelsProp.InsertArrayElementAtIndex(i);
                 levelsProp.GetArrayElementAtIndex(i).objectReferenceValue = sortedLevels[i];
             }
+            SoundManager soundManager = FindOrCreateComponent<SoundManager>("SoundManager");
+            var smSo = new SerializedObject(soundManager);
+            smSo.FindProperty("bgmClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Assets/Sound/BGM.wav");
+            smSo.FindProperty("clickClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Assets/Sound/Click.wav");
+            smSo.FindProperty("moveBlockClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Assets/Sound/MoveBlock.m4a");
+            smSo.FindProperty("exitGateClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Assets/Sound/ExitGate.wav");
+            smSo.FindProperty("winClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Assets/Sound/Win.wav");
+            smSo.FindProperty("loseClip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Assets/Sound/Lose.wav");
+            smSo.ApplyModifiedPropertiesWithoutUndo();
+
             gmSo.FindProperty("loadMapManager").objectReferenceValue = loadMapManager;
             gmSo.FindProperty("boardManager").objectReferenceValue = boardManager;
             gmSo.FindProperty("backendManager").objectReferenceValue = backendManager;
             gmSo.FindProperty("rankedMatchManager").objectReferenceValue = rankedMatchManager;
+            gmSo.FindProperty("soundManager").objectReferenceValue = soundManager;
             gmSo.ApplyModifiedPropertiesWithoutUndo();
 
             var rmSo = new SerializedObject(rankedMatchManager);
@@ -1001,14 +1012,14 @@ namespace BlockOut.EditorTools
             shopSo.FindProperty("boardManager").objectReferenceValue = boardManager;
             shopSo.ApplyModifiedPropertiesWithoutUndo();
 
-            SetupSceneUI(shopManager, gameManager);
+            SetupSceneUI(shopManager, gameManager, soundManager);
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
             Selection.activeGameObject = gameManager.gameObject;
             Debug.Log($"[BlockOutTool] Scene setup complete! Linked {sortedLevels.Count} levels, {shopItems.Count} shop items, RankedMatchManager, and UIManager.");
         }
 
-        private static void SetupSceneUI(ShopManager shopManager, GameManager gameManager)
+        private static void SetupSceneUI(ShopManager shopManager, GameManager gameManager, SoundManager soundManager)
         {
             Canvas canvas = FindFirstObjectByType<Canvas>(FindObjectsInactive.Include);
             if (canvas == null)
@@ -1082,6 +1093,23 @@ namespace BlockOut.EditorTools
             TextMeshProUGUI menuCoinsLabel = EnsureTopLabel(menuButtonsParent, "MenuCoinsLabel", "Coins: 0", -155f, 38f);
             menuCoinsLabel.color = new Color(1f, 0.85f, 0.30f, 1f);
             Button logoutButton = FindOrCreateButton(menuButtonsParent, "LogoutButton", "Logout", new Vector2(0f, 1f), new Vector2(125f, -95f), new Vector2(190f, 84f), new Color(0.55f, 0.24f, 0.24f, 0.9f), 30f);
+            Button exitGameButton = FindOrCreateButton(menuButtonsParent, "ExitGameButton", "Exit", new Vector2(0f, 1f), new Vector2(125f, -192f), new Vector2(190f, 76f), new Color(0.68f, 0.20f, 0.22f, 0.95f), 30f);
+
+            Transform settingTransform = canvasTransform.Find("SettingPanel");
+            if (settingTransform == null)
+            {
+                settingTransform = CreateStretchPanel("SettingPanel", canvasTransform, new Color(0.06f, 0.08f, 0.12f, 0.96f)).transform;
+                EnsureCenterTitle(settingTransform, "SettingTitle", "AUDIO SETTINGS", 280f, 56f);
+            }
+            EnsureCenterLabel(settingTransform, "BgmVolumeLabel", "BGM Volume", new Vector2(-150f, 120f), new Vector2(360f, 56f), 36f);
+            TextMeshProUGUI bgmVolumeValueText = EnsureCenterLabel(settingTransform, "BgmVolumeValue", "70%", new Vector2(220f, 120f), new Vector2(180f, 56f), 36f);
+            Slider bgmVolumeSlider = FindOrCreateSlider(settingTransform, "BgmVolumeSlider", new Vector2(0f, 55f), new Vector2(680f, 52f), new Color(0.24f, 0.56f, 0.95f, 1f), 0.7f);
+
+            EnsureCenterLabel(settingTransform, "SfxVolumeLabel", "SFX Volume", new Vector2(-150f, -65f), new Vector2(360f, 56f), 36f);
+            TextMeshProUGUI sfxVolumeValueText = EnsureCenterLabel(settingTransform, "SfxVolumeValue", "100%", new Vector2(220f, -65f), new Vector2(180f, 56f), 36f);
+            Slider sfxVolumeSlider = FindOrCreateSlider(settingTransform, "SfxVolumeSlider", new Vector2(0f, -130f), new Vector2(680f, 52f), new Color(0.25f, 0.78f, 0.42f, 1f), 1f);
+
+            Button settingCloseButton = FindOrCreateButton(settingTransform, "CloseSettingButton", "Close", new Vector2(0.5f, 0.5f), new Vector2(0f, -275f), new Vector2(340f, 105f), new Color(0.32f, 0.35f, 0.44f, 1f), 36f);
 
             Transform shopTransform = canvasTransform.Find("ShopPanel");
             if (shopTransform == null)
@@ -1137,6 +1165,7 @@ namespace BlockOut.EditorTools
             Button loginButton = FindOrCreateButton(authTransform, "LoginButton", "Login", new Vector2(0.5f, 0.5f), new Vector2(-180f, -165f), new Vector2(330f, 110f), new Color(0.22f, 0.65f, 0.38f, 1f), 38f);
             Button registerButton = FindOrCreateButton(authTransform, "RegisterButton", "Register", new Vector2(0.5f, 0.5f), new Vector2(180f, -165f), new Vector2(330f, 110f), new Color(0.25f, 0.48f, 0.85f, 1f), 38f);
             Button playOfflineButton = FindOrCreateButton(authTransform, "PlayOfflineButton", "Play Offline (Guest)", new Vector2(0.5f, 0.5f), new Vector2(0f, -305f), new Vector2(690f, 100f), new Color(0.32f, 0.35f, 0.44f, 1f), 36f);
+            Button authExitGameButton = FindOrCreateButton(authTransform, "AuthExitGameButton", "Exit Game", new Vector2(0.5f, 0.5f), new Vector2(0f, -430f), new Vector2(360f, 90f), new Color(0.68f, 0.20f, 0.22f, 1f), 34f);
 
             Transform gameplayTransform = canvasTransform.Find("GameplayPanel");
             if (gameplayTransform == null)
@@ -1185,6 +1214,7 @@ namespace BlockOut.EditorTools
 
             authTransform.gameObject.SetActive(true);
             mainMenuTransform.gameObject.SetActive(false);
+            settingTransform.gameObject.SetActive(false);
             shopTransform.gameObject.SetActive(false);
             rankingTransform.gameObject.SetActive(false);
             matchmakingTransform.gameObject.SetActive(false);
@@ -1196,12 +1226,21 @@ namespace BlockOut.EditorTools
             var uiSo = new SerializedObject(uiManager);
             uiSo.FindProperty("shopManager").objectReferenceValue = shopManager;
             uiSo.FindProperty("gameManager").objectReferenceValue = gameManager;
+            uiSo.FindProperty("soundManager").objectReferenceValue = soundManager;
+            uiSo.FindProperty("settingButton").objectReferenceValue = settingButton;
+            uiSo.FindProperty("settingPanel").objectReferenceValue = settingTransform.gameObject;
+            uiSo.FindProperty("bgmVolumeSlider").objectReferenceValue = bgmVolumeSlider;
+            uiSo.FindProperty("sfxVolumeSlider").objectReferenceValue = sfxVolumeSlider;
+            uiSo.FindProperty("bgmVolumeValueText").objectReferenceValue = bgmVolumeValueText;
+            uiSo.FindProperty("sfxVolumeValueText").objectReferenceValue = sfxVolumeValueText;
+            uiSo.FindProperty("settingCloseButton").objectReferenceValue = settingCloseButton;
             uiSo.FindProperty("authPanel").objectReferenceValue = authTransform.gameObject;
             uiSo.FindProperty("usernameInput").objectReferenceValue = usernameInput;
             uiSo.FindProperty("passwordInput").objectReferenceValue = passwordInput;
             uiSo.FindProperty("loginButton").objectReferenceValue = loginButton;
             uiSo.FindProperty("registerButton").objectReferenceValue = registerButton;
             uiSo.FindProperty("playOfflineButton").objectReferenceValue = playOfflineButton;
+            uiSo.FindProperty("authExitGameButton").objectReferenceValue = authExitGameButton;
             uiSo.FindProperty("authStatusText").objectReferenceValue = authStatusText;
 
             uiSo.FindProperty("mainMenuPanel").objectReferenceValue = mainMenuTransform.gameObject;
@@ -1211,6 +1250,7 @@ namespace BlockOut.EditorTools
             uiSo.FindProperty("shopButton").objectReferenceValue = shopButton;
             uiSo.FindProperty("rankingButton").objectReferenceValue = rankingButton;
             uiSo.FindProperty("logoutButton").objectReferenceValue = logoutButton;
+            uiSo.FindProperty("exitGameButton").objectReferenceValue = exitGameButton;
 
             uiSo.FindProperty("shopPanel").objectReferenceValue = shopTransform.gameObject;
             uiSo.FindProperty("shopCoinsLabel").objectReferenceValue = shopCoinsLabel;
@@ -1692,6 +1732,82 @@ namespace BlockOut.EditorTools
             input.placeholder = phTmp;
             input.contentType = contentType;
             return input;
+        }
+
+        private static Slider FindOrCreateSlider(
+            Transform parent,
+            string sliderName,
+            Vector2 anchoredPos,
+            Vector2 size,
+            Color fillColor,
+            float defaultValue)
+        {
+            Transform existing = parent.Find(sliderName);
+            if (existing != null && existing.TryGetComponent(out Slider existingSlider))
+            {
+                return existingSlider;
+            }
+
+            var rootGo = new GameObject(sliderName, typeof(RectTransform), typeof(Slider));
+            Undo.RegisterCreatedObjectUndo(rootGo, $"Create {sliderName}");
+            rootGo.transform.SetParent(parent, false);
+
+            var rootRect = rootGo.GetComponent<RectTransform>();
+            rootRect.anchorMin = new Vector2(0.5f, 0.5f);
+            rootRect.anchorMax = new Vector2(0.5f, 0.5f);
+            rootRect.anchoredPosition = anchoredPos;
+            rootRect.sizeDelta = size;
+
+            var bgGo = new GameObject("Background", typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(rootGo.transform, false);
+            var bgRect = bgGo.GetComponent<RectTransform>();
+            bgRect.anchorMin = new Vector2(0f, 0.25f);
+            bgRect.anchorMax = new Vector2(1f, 0.75f);
+            bgRect.offsetMin = Vector2.zero;
+            bgRect.offsetMax = Vector2.zero;
+            bgGo.GetComponent<Image>().color = new Color(0.16f, 0.19f, 0.27f, 1f);
+
+            var fillAreaGo = new GameObject("Fill Area", typeof(RectTransform));
+            fillAreaGo.transform.SetParent(rootGo.transform, false);
+            var fillAreaRect = fillAreaGo.GetComponent<RectTransform>();
+            fillAreaRect.anchorMin = new Vector2(0f, 0.25f);
+            fillAreaRect.anchorMax = new Vector2(1f, 0.75f);
+            fillAreaRect.offsetMin = new Vector2(10f, 0f);
+            fillAreaRect.offsetMax = new Vector2(-10f, 0f);
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fillGo.transform.SetParent(fillAreaGo.transform, false);
+            var fillRect = fillGo.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            fillGo.GetComponent<Image>().color = fillColor;
+
+            var handleAreaGo = new GameObject("Handle Slide Area", typeof(RectTransform));
+            handleAreaGo.transform.SetParent(rootGo.transform, false);
+            var handleAreaRect = handleAreaGo.GetComponent<RectTransform>();
+            handleAreaRect.anchorMin = Vector2.zero;
+            handleAreaRect.anchorMax = Vector2.one;
+            handleAreaRect.offsetMin = new Vector2(20f, 0f);
+            handleAreaRect.offsetMax = new Vector2(-20f, 0f);
+
+            var handleGo = new GameObject("Handle", typeof(RectTransform), typeof(Image));
+            handleGo.transform.SetParent(handleAreaGo.transform, false);
+            var handleRect = handleGo.GetComponent<RectTransform>();
+            handleRect.sizeDelta = new Vector2(48f, 48f);
+            var handleImg = handleGo.GetComponent<Image>();
+            handleImg.color = Color.white;
+
+            Slider slider = rootGo.GetComponent<Slider>();
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.value = defaultValue;
+            slider.fillRect = fillRect;
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImg;
+            return slider;
         }
 
         private static void EnsureFolderExists(string assetFolderPath)

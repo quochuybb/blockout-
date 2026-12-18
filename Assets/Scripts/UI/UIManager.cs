@@ -14,6 +14,7 @@ namespace BlockOut.UI
         [Header("Dependencies")]
         [SerializeField] private ShopManager shopManager;
         [SerializeField] private GameManager gameManager;
+        [SerializeField] private SoundManager soundManager;
 
         [Header("Auth UI")]
         [SerializeField] private GameObject authPanel;
@@ -22,6 +23,7 @@ namespace BlockOut.UI
         [SerializeField] private Button loginButton;
         [SerializeField] private Button registerButton;
         [SerializeField] private Button playOfflineButton;
+        [SerializeField] private Button authExitGameButton;
         [SerializeField] private TextMeshProUGUI authStatusText;
 
         [Header("Main Menu UI")]
@@ -32,6 +34,16 @@ namespace BlockOut.UI
         [SerializeField] private Button shopButton;
         [SerializeField] private Button rankingButton;
         [SerializeField] private Button logoutButton;
+        [SerializeField] private Button exitGameButton;
+
+        [Header("Settings UI")]
+        [SerializeField] private Button settingButton;
+        [SerializeField] private GameObject settingPanel;
+        [SerializeField] private Slider bgmVolumeSlider;
+        [SerializeField] private Slider sfxVolumeSlider;
+        [SerializeField] private TextMeshProUGUI bgmVolumeValueText;
+        [SerializeField] private TextMeshProUGUI sfxVolumeValueText;
+        [SerializeField] private Button settingCloseButton;
 
         [Header("Shop UI")]
         [SerializeField] private GameObject shopPanel;
@@ -93,6 +105,7 @@ namespace BlockOut.UI
 
         private readonly List<ShopCardRefs> _shopCards = new List<ShopCardRefs>();
         private readonly List<GameplayItemRefs> _gameplayItemButtons = new List<GameplayItemRefs>();
+        private readonly List<(Button button, UnityEngine.Events.UnityAction handler)> _registeredButtons = new List<(Button, UnityEngine.Events.UnityAction)>();
 
         private void Awake()
         {
@@ -106,14 +119,23 @@ namespace BlockOut.UI
                 gameManager = FindFirstObjectByType<GameManager>(FindObjectsInactive.Include);
             }
 
+            if (soundManager == null)
+            {
+                soundManager = FindFirstObjectByType<SoundManager>(FindObjectsInactive.Include);
+            }
+
             EnsureResponsiveCanvas();
 
             RegisterButton(loginButton, OnLoginButtonClicked);
             RegisterButton(registerButton, OnRegisterButtonClicked);
             RegisterButton(playOfflineButton, OnPlayOfflineButtonClicked);
+            RegisterButton(authExitGameButton, OnExitGameButtonClicked);
             RegisterButton(logoutButton, OnLogoutButtonClicked);
+            RegisterButton(exitGameButton, OnExitGameButtonClicked);
 
             RegisterButton(playButton, OnPlayButtonClicked);
+            RegisterButton(settingButton, OnOpenSettingClicked);
+            RegisterButton(settingCloseButton, OnCloseSettingClicked);
             RegisterButton(shopButton, OnOpenShopClicked);
             RegisterButton(shopCloseButton, OnCloseShopClicked);
             RegisterButton(rankingButton, OnOpenRankingClicked);
@@ -128,6 +150,15 @@ namespace BlockOut.UI
 
             RegisterButton(rankedPlayAgainButton, OnFindRankedMatchClicked);
             RegisterButton(rankedMenuButton, OnMenuButtonClicked);
+
+            if (bgmVolumeSlider != null)
+            {
+                bgmVolumeSlider.onValueChanged.AddListener(OnBgmSliderChanged);
+            }
+            if (sfxVolumeSlider != null)
+            {
+                sfxVolumeSlider.onValueChanged.AddListener(OnSfxSliderChanged);
+            }
         }
 
         private void Start()
@@ -161,26 +192,24 @@ namespace BlockOut.UI
 
         private void OnDestroy()
         {
-            UnregisterButton(loginButton, OnLoginButtonClicked);
-            UnregisterButton(registerButton, OnRegisterButtonClicked);
-            UnregisterButton(playOfflineButton, OnPlayOfflineButtonClicked);
-            UnregisterButton(logoutButton, OnLogoutButtonClicked);
+            for (int i = 0; i < _registeredButtons.Count; i++)
+            {
+                var entry = _registeredButtons[i];
+                if (entry.button != null)
+                {
+                    entry.button.onClick.RemoveListener(entry.handler);
+                }
+            }
+            _registeredButtons.Clear();
 
-            UnregisterButton(playButton, OnPlayButtonClicked);
-            UnregisterButton(shopButton, OnOpenShopClicked);
-            UnregisterButton(shopCloseButton, OnCloseShopClicked);
-            UnregisterButton(rankingButton, OnOpenRankingClicked);
-            UnregisterButton(rankingCloseButton, OnCloseRankingClicked);
-            UnregisterButton(findRankedMatchButton, OnFindRankedMatchClicked);
-            UnregisterButton(cancelMatchmakingButton, OnCancelMatchmakingClicked);
-
-            UnregisterButton(restartButton, OnRestartButtonClicked);
-            UnregisterButton(nextLevelButton, OnNextLevelButtonClicked);
-            UnregisterButton(retryButton, OnRestartButtonClicked);
-            UnregisterButton(menuButton, OnMenuButtonClicked);
-
-            UnregisterButton(rankedPlayAgainButton, OnFindRankedMatchClicked);
-            UnregisterButton(rankedMenuButton, OnMenuButtonClicked);
+            if (bgmVolumeSlider != null)
+            {
+                bgmVolumeSlider.onValueChanged.RemoveListener(OnBgmSliderChanged);
+            }
+            if (sfxVolumeSlider != null)
+            {
+                sfxVolumeSlider.onValueChanged.RemoveListener(OnSfxSliderChanged);
+            }
         }
 
         private void OnEnable()
@@ -253,10 +282,75 @@ namespace BlockOut.UI
 
         public void OnPlayOfflineButtonClicked() => GameEvents.RaisePlayOfflineRequested();
         public void OnLogoutButtonClicked() => GameEvents.RaiseLogoutRequested();
+        public void OnExitGameButtonClicked() => GameEvents.RaiseExitGameRequested();
         public void OnPlayButtonClicked() => GameEvents.RaisePlayRequested();
         public void OnRestartButtonClicked() => GameEvents.RaiseRestartRequested();
         public void OnNextLevelButtonClicked() => GameEvents.RaiseNextLevelRequested();
         public void OnMenuButtonClicked() => GameEvents.RaiseReturnToMenuRequested();
+
+        public void OnOpenSettingClicked()
+        {
+            if (soundManager == null)
+            {
+                soundManager = FindFirstObjectByType<SoundManager>(FindObjectsInactive.Include);
+            }
+
+            SetActive(shopPanel, false);
+            SetActive(rankingPanel, false);
+            SetActive(settingPanel, true);
+
+            float bgmVol = soundManager != null ? soundManager.BgmVolume : 0.7f;
+            float sfxVol = soundManager != null ? soundManager.SfxVolume : 1f;
+
+            if (bgmVolumeSlider != null)
+            {
+                bgmVolumeSlider.SetValueWithoutNotify(bgmVol);
+            }
+            if (sfxVolumeSlider != null)
+            {
+                sfxVolumeSlider.SetValueWithoutNotify(sfxVol);
+            }
+
+            UpdateVolumeValueLabels(bgmVol, sfxVol);
+        }
+
+        public void OnCloseSettingClicked()
+        {
+            SetActive(settingPanel, false);
+            soundManager?.SaveVolumeSettings();
+        }
+
+        private void OnBgmSliderChanged(float value)
+        {
+            if (soundManager == null)
+            {
+                soundManager = FindFirstObjectByType<SoundManager>(FindObjectsInactive.Include);
+            }
+            soundManager?.SetBgmVolume(value);
+            UpdateVolumeValueLabels(value, sfxVolumeSlider != null ? sfxVolumeSlider.value : (soundManager != null ? soundManager.SfxVolume : 1f));
+        }
+
+        private void OnSfxSliderChanged(float value)
+        {
+            if (soundManager == null)
+            {
+                soundManager = FindFirstObjectByType<SoundManager>(FindObjectsInactive.Include);
+            }
+            soundManager?.SetSfxVolume(value);
+            UpdateVolumeValueLabels(bgmVolumeSlider != null ? bgmVolumeSlider.value : (soundManager != null ? soundManager.BgmVolume : 0.7f), value);
+        }
+
+        private void UpdateVolumeValueLabels(float bgmVol, float sfxVol)
+        {
+            if (bgmVolumeValueText != null)
+            {
+                bgmVolumeValueText.text = $"{Mathf.RoundToInt(Mathf.Clamp01(bgmVol) * 100f)}%";
+            }
+            if (sfxVolumeValueText != null)
+            {
+                sfxVolumeValueText.text = $"{Mathf.RoundToInt(Mathf.Clamp01(sfxVol) * 100f)}%";
+            }
+        }
 
         public void OnOpenShopClicked()
         {
@@ -265,6 +359,7 @@ namespace BlockOut.UI
                 RebuildDynamicItemUI();
             }
 
+            SetActive(settingPanel, false);
             SetActive(rankingPanel, false);
             SetActive(shopPanel, true);
             SetFeedback(shopFeedbackText, string.Empty, false);
@@ -275,6 +370,7 @@ namespace BlockOut.UI
 
         public void OnOpenRankingClicked()
         {
+            SetActive(settingPanel, false);
             SetActive(shopPanel, false);
             SetActive(rankingPanel, true);
 
@@ -482,6 +578,7 @@ namespace BlockOut.UI
 
             if (newState != GameState.MainMenu)
             {
+                SetActive(settingPanel, false);
                 SetActive(shopPanel, false);
                 SetActive(rankingPanel, false);
             }
@@ -695,7 +792,11 @@ namespace BlockOut.UI
 
             Button buyBtn = buyGo.GetComponent<Button>();
             ShopItemSO capturedItem = item;
-            buyBtn.onClick.AddListener(() => GameEvents.RaisePurchaseItemRequested(capturedItem));
+            buyBtn.onClick.AddListener(() =>
+            {
+                GameEvents.RaiseButtonClicked();
+                GameEvents.RaisePurchaseItemRequested(capturedItem);
+            });
 
             return new ShopCardRefs
             {
@@ -720,7 +821,11 @@ namespace BlockOut.UI
 
             Button btn = btnGo.GetComponent<Button>();
             ShopItemSO capturedItem = item;
-            btn.onClick.AddListener(() => GameEvents.RaiseUseItemRequested(capturedItem));
+            btn.onClick.AddListener(() =>
+            {
+                GameEvents.RaiseButtonClicked();
+                GameEvents.RaiseUseItemRequested(capturedItem);
+            });
 
             return new GameplayItemRefs
             {
@@ -804,20 +909,20 @@ namespace BlockOut.UI
             label.color = isError ? new Color(1f, 0.42f, 0.42f, 1f) : new Color(0.48f, 0.95f, 0.62f, 1f);
         }
 
-        private static void RegisterButton(Button button, UnityEngine.Events.UnityAction action)
+        private void RegisterButton(Button button, UnityEngine.Events.UnityAction action)
         {
-            if (button != null)
+            if (button == null || action == null)
             {
-                button.onClick.AddListener(action);
+                return;
             }
-        }
 
-        private static void UnregisterButton(Button button, UnityEngine.Events.UnityAction action)
-        {
-            if (button != null)
+            UnityEngine.Events.UnityAction wrapped = () =>
             {
-                button.onClick.RemoveListener(action);
-            }
+                GameEvents.RaiseButtonClicked();
+                action.Invoke();
+            };
+            button.onClick.AddListener(wrapped);
+            _registeredButtons.Add((button, wrapped));
         }
 
         private static void SetActive(GameObject panel, bool active)
