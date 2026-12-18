@@ -18,6 +18,7 @@ MonoBehaviour:
   cols: 4
   timeLimit: 60
   maxMoves: 0
+  rewardCoins: 50
   voidCells: []
   blockedCells: []
   exits:

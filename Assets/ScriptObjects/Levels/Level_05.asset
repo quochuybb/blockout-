@@ -14,69 +14,98 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levelNumber: 5
   boardConfig: {fileID: 11400000, guid: d7dd32794d7b2d24aa357761cad7a4b2, type: 2}
-  rows: 6
-  cols: 6
-  timeLimit: 120
+  rows: 8
+  cols: 8
+  timeLimit: 150
   maxMoves: 0
+  rewardCoins: 150
   voidCells:
-  - {x: 0, y: 5}
-  - {x: 5, y: 5}
+  - {x: 0, y: 0}
+  - {x: 1, y: 0}
+  - {x: 0, y: 1}
+  - {x: 6, y: 0}
+  - {x: 7, y: 0}
+  - {x: 7, y: 1}
+  - {x: 0, y: 7}
+  - {x: 1, y: 7}
+  - {x: 0, y: 6}
+  - {x: 6, y: 7}
+  - {x: 7, y: 7}
+  - {x: 7, y: 6}
   blockedCells:
   - {x: 2, y: 2}
-  - {x: 3, y: 3}
+  - {x: 5, y: 2}
+  - {x: 2, y: 5}
+  - {x: 5, y: 5}
   exits:
-  - wall: 1
-    startIndex: 1
+  - wall: 0
+    startIndex: 2
     length: 3
-    wallCoord: 0
+    wallCoord: 7
     color: 0
-  - wall: 2
-    startIndex: 1
+  - wall: 1
+    startIndex: 3
     length: 2
     wallCoord: 0
     color: 1
-  - wall: 3
-    startIndex: 0
+  - wall: 2
+    startIndex: 2
     length: 2
-    wallCoord: 5
+    wallCoord: 0
     color: 2
-  - wall: 0
-    startIndex: 1
+  - wall: 3
+    startIndex: 4
     length: 2
-    wallCoord: 5
+    wallCoord: 7
     color: 3
+  - wall: 2
+    startIndex: 4
+    length: 2
+    wallCoord: 0
+    color: 4
   - wall: 3
     startIndex: 2
     length: 2
-    wallCoord: 5
-    color: 4
-  - wall: 2
-    startIndex: 3
-    length: 1
-    wallCoord: 0
+    wallCoord: 7
     color: 5
   blocks:
   - shape: {fileID: 11400000, guid: 22f2934e4ac8a2d4189b41452871508d, type: 2}
     color: 0
-    anchor: {x: 1, y: 1}
-    unlockCount: 0
-  - shape: {fileID: 11400000, guid: 4c7206f37b7d0e640b63c0e68dc888ae, type: 2}
+    anchor: {x: 2, y: 6}
+    unlockCount: 6
+  - shape: {fileID: 11400000, guid: afef7bdffd51aa643941f9d249c959cc, type: 2}
     color: 1
-    anchor: {x: 0, y: 1}
-    unlockCount: 0
-  - shape: {fileID: 11400000, guid: d5f4ecd1af814584a8a66c6a870f1f22, type: 2}
+    anchor: {x: 3, y: 1}
+    unlockCount: 7
+  - shape: {fileID: 11400000, guid: 6a0a2f5abfbbf3c4cb1b3e1b3697d7a8, type: 2}
     color: 2
-    anchor: {x: 3, y: 0}
-    unlockCount: 0
+    anchor: {x: 2, y: 3}
+    unlockCount: 2
   - shape: {fileID: 11400000, guid: b3eab2e598667d045aa3e99e541e629c, type: 2}
     color: 3
-    anchor: {x: 1, y: 4}
-    unlockCount: 0
-  - shape: {fileID: 11400000, guid: 4c7206f37b7d0e640b63c0e68dc888ae, type: 2}
+    anchor: {x: 3, y: 4}
+    unlockCount: 1
+  - shape: {fileID: 11400000, guid: b3eab2e598667d045aa3e99e541e629c, type: 2}
     color: 4
-    anchor: {x: 4, y: 2}
+    anchor: {x: 3, y: 5}
+    unlockCount: 4
+  - shape: {fileID: 11400000, guid: d5f4ecd1af814584a8a66c6a870f1f22, type: 2}
+    color: 5
+    anchor: {x: 5, y: 3}
+    unlockCount: 1
+  - shape: {fileID: 11400000, guid: cef6b7b2b678876488dcf6af5ffaf990, type: 2}
+    color: 0
+    anchor: {x: 1, y: 6}
+    unlockCount: 3
+  - shape: {fileID: 11400000, guid: cef6b7b2b678876488dcf6af5ffaf990, type: 2}
+    color: 1
+    anchor: {x: 1, y: 3}
+    unlockCount: 2
+  - shape: {fileID: 11400000, guid: cef6b7b2b678876488dcf6af5ffaf990, type: 2}
+    color: 3
+    anchor: {x: 6, y: 1}
     unlockCount: 0
   - shape: {fileID: 11400000, guid: cef6b7b2b678876488dcf6af5ffaf990, type: 2}
-    color: 5
-    anchor: {x: 1, y: 3}
-    unlockCount: 0
+    color: 4
+    anchor: {x: 1, y: 2}
+    unlockCount: 5

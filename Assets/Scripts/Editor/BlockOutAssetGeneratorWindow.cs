@@ -433,9 +433,9 @@ namespace BlockOut.EditorTools
 
             CreateSampleLevel1(levelsFolder, boardConfig, s1x1, overwrite);
             CreateSampleLevel2(levelsFolder, boardConfig, s1x1, s2x1, s1x2, overwrite);
-            CreateSampleLevel3(levelsFolder, boardConfig, s2x1, s1x2, sL3, overwrite);
-            CreateSampleLevel4(levelsFolder, boardConfig, s2x1, s1x2, s2x2, sL3, overwrite);
-            CreateSampleLevel5(levelsFolder, boardConfig, s1x1, s2x1, s1x2, s3x1, sL3Flip, overwrite);
+            CreateSampleLevel3(levelsFolder, boardConfig, s1x1, s2x1, s1x2, sL3, overwrite);
+            CreateSampleLevel4(levelsFolder, boardConfig, s1x1, s2x1, s1x2, overwrite);
+            CreateSampleLevel5(levelsFolder, boardConfig, s1x1, s2x1, s3x1, s2x2, sL3, sL3Flip, overwrite);
 
             GenerateDefaultShopItems(rootFolder, overwrite);
 
@@ -516,91 +516,121 @@ namespace BlockOut.EditorTools
 
         private static void CreateSampleLevel2(string folder, BoardConfigSO config, BlockShapeSO s1x1, BlockShapeSO s2x1, BlockShapeSO s1x2, bool overwrite)
         {
-            CreateLevelAsset(folder, 2, config, 5, 5, 75f, 0, overwrite, level =>
+            CreateLevelAsset(folder, 2, config, 5, 5, 80f, 0, overwrite, level =>
             {
                 level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 1, length = 2, wallCoord = 4, color = BlockColor.Red });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 1, length = 2, wallCoord = 4, color = BlockColor.Blue });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 3, length = 1, wallCoord = 0, color = BlockColor.Green });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 2, length = 2, wallCoord = 0, color = BlockColor.Blue });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 1, length = 2, wallCoord = 0, color = BlockColor.Green });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 2, length = 2, wallCoord = 4, color = BlockColor.Yellow });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 4, length = 1, wallCoord = 4, color = BlockColor.Purple });
 
-                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Red, anchor = new Vector2Int(1, 2) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Blue, anchor = new Vector2Int(2, 0) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Green, anchor = new Vector2Int(0, 3) });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Red, anchor = new Vector2Int(1, 1) });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Blue, anchor = new Vector2Int(2, 3) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Green, anchor = new Vector2Int(3, 1) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Yellow, anchor = new Vector2Int(1, 2) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Purple, anchor = new Vector2Int(0, 4) });
             });
         }
 
-        private static void CreateSampleLevel3(string folder, BoardConfigSO config, BlockShapeSO s2x1, BlockShapeSO s1x2, BlockShapeSO sL3, bool overwrite)
+        private static void CreateSampleLevel3(string folder, BoardConfigSO config, BlockShapeSO s1x1, BlockShapeSO s2x1, BlockShapeSO s1x2, BlockShapeSO sL3, bool overwrite)
         {
-            CreateLevelAsset(folder, 3, config, 5, 5, 90f, 0, overwrite, level =>
-            {
-                level.blockedCells.Add(new Vector2Int(2, 2));
-
-                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 0, length = 2, wallCoord = 4, color = BlockColor.Red });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 3, length = 1, wallCoord = 4, color = BlockColor.Blue });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 3, length = 1, wallCoord = 0, color = BlockColor.Yellow });
-
-                level.blocks.Add(new BlockPlacementData { shape = sL3, color = BlockColor.Red, anchor = new Vector2Int(0, 1) });
-                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Blue, anchor = new Vector2Int(1, 3) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Yellow, anchor = new Vector2Int(3, 0) });
-            });
-        }
-
-        private static void CreateSampleLevel4(string folder, BoardConfigSO config, BlockShapeSO s2x1, BlockShapeSO s1x2, BlockShapeSO s2x2, BlockShapeSO sL3, bool overwrite)
-        {
-            CreateLevelAsset(folder, 4, config, 6, 6, 100f, 0, overwrite, level =>
+            CreateLevelAsset(folder, 3, config, 7, 7, 100f, 0, overwrite, level =>
             {
                 level.voidCells.AddRange(new[]
                 {
-                    new Vector2Int(0, 0),
-                    new Vector2Int(5, 0),
-                    new Vector2Int(0, 5),
-                    new Vector2Int(5, 5)
+                    new Vector2Int(0, 5), new Vector2Int(6, 5),
+                    new Vector2Int(0, 4), new Vector2Int(1, 4), new Vector2Int(5, 4), new Vector2Int(6, 4),
+                    new Vector2Int(0, 3), new Vector2Int(1, 3), new Vector2Int(5, 3), new Vector2Int(6, 3),
+                    new Vector2Int(0, 2), new Vector2Int(1, 2), new Vector2Int(5, 2), new Vector2Int(6, 2),
+                    new Vector2Int(0, 1), new Vector2Int(6, 1)
+                });
+
+                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 2, length = 2, wallCoord = 6, color = BlockColor.Red });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 3, length = 2, wallCoord = 0, color = BlockColor.Blue });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 4, length = 2, wallCoord = 6, color = BlockColor.Green });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 1, length = 2, wallCoord = 0, color = BlockColor.Yellow });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 5, length = 1, wallCoord = 5, color = BlockColor.Purple });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 1, length = 1, wallCoord = 1, color = BlockColor.Orange });
+
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Red, anchor = new Vector2Int(2, 2) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Blue, anchor = new Vector2Int(3, 3) });
+                level.blocks.Add(new BlockPlacementData { shape = sL3, color = BlockColor.Green, anchor = new Vector2Int(4, 1), unlockCount = 2 });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Yellow, anchor = new Vector2Int(1, 5), unlockCount = 1 });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Purple, anchor = new Vector2Int(3, 5) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Orange, anchor = new Vector2Int(3, 1) });
+            });
+        }
+
+        private static void CreateSampleLevel4(string folder, BoardConfigSO config, BlockShapeSO s1x1, BlockShapeSO s2x1, BlockShapeSO s1x2, bool overwrite)
+        {
+            CreateLevelAsset(folder, 4, config, 7, 7, 120f, 0, overwrite, level =>
+            {
+                level.voidCells.AddRange(new[]
+                {
+                    new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1), new Vector2Int(1, 1),
+                    new Vector2Int(5, 0), new Vector2Int(6, 0), new Vector2Int(5, 1), new Vector2Int(6, 1),
+                    new Vector2Int(0, 5), new Vector2Int(1, 5), new Vector2Int(0, 6), new Vector2Int(1, 6),
+                    new Vector2Int(5, 5), new Vector2Int(6, 5), new Vector2Int(5, 6), new Vector2Int(6, 6)
                 });
                 level.blockedCells.AddRange(new[]
                 {
-                    new Vector2Int(2, 3),
-                    new Vector2Int(3, 2)
+                    new Vector2Int(2, 4),
+                    new Vector2Int(4, 2)
                 });
 
-                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 1, length = 2, wallCoord = 0, color = BlockColor.Red });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 1, length = 2, wallCoord = 5, color = BlockColor.Blue });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 2, length = 2, wallCoord = 6, color = BlockColor.Red });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 3, length = 2, wallCoord = 0, color = BlockColor.Blue });
                 level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 2, length = 2, wallCoord = 0, color = BlockColor.Green });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 3, length = 2, wallCoord = 5, color = BlockColor.Purple });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 3, length = 2, wallCoord = 6, color = BlockColor.Yellow });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 5, length = 2, wallCoord = 2, color = BlockColor.Purple });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 0, length = 2, wallCoord = 4, color = BlockColor.Orange });
 
-                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Red, anchor = new Vector2Int(1, 1) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Blue, anchor = new Vector2Int(4, 1) });
-                level.blocks.Add(new BlockPlacementData { shape = sL3, color = BlockColor.Green, anchor = new Vector2Int(0, 2) });
-                level.blocks.Add(new BlockPlacementData { shape = s2x2, color = BlockColor.Purple, anchor = new Vector2Int(3, 3) });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Red, anchor = new Vector2Int(2, 1), unlockCount = 2 });
+                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Blue, anchor = new Vector2Int(3, 4), unlockCount = 1 });
+                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Green, anchor = new Vector2Int(4, 3), unlockCount = 1 });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Yellow, anchor = new Vector2Int(1, 2) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Purple, anchor = new Vector2Int(5, 3) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Orange, anchor = new Vector2Int(3, 2) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Red, anchor = new Vector2Int(4, 5), unlockCount = 4 });
             });
         }
 
-        private static void CreateSampleLevel5(string folder, BoardConfigSO config, BlockShapeSO s1x1, BlockShapeSO s2x1, BlockShapeSO s1x2, BlockShapeSO s3x1, BlockShapeSO sL3Flip, bool overwrite)
+        private static void CreateSampleLevel5(string folder, BoardConfigSO config, BlockShapeSO s1x1, BlockShapeSO s2x1, BlockShapeSO s3x1, BlockShapeSO s2x2, BlockShapeSO sL3, BlockShapeSO sL3Flip, bool overwrite)
         {
-            CreateLevelAsset(folder, 5, config, 6, 6, 120f, 0, overwrite, level =>
+            CreateLevelAsset(folder, 5, config, 8, 8, 150f, 0, overwrite, level =>
             {
                 level.voidCells.AddRange(new[]
                 {
-                    new Vector2Int(0, 5),
-                    new Vector2Int(5, 5)
+                    new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1),
+                    new Vector2Int(6, 0), new Vector2Int(7, 0), new Vector2Int(7, 1),
+                    new Vector2Int(0, 7), new Vector2Int(1, 7), new Vector2Int(0, 6),
+                    new Vector2Int(6, 7), new Vector2Int(7, 7), new Vector2Int(7, 6)
                 });
                 level.blockedCells.AddRange(new[]
                 {
                     new Vector2Int(2, 2),
-                    new Vector2Int(3, 3)
+                    new Vector2Int(5, 2),
+                    new Vector2Int(2, 5),
+                    new Vector2Int(5, 5)
                 });
 
-                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 1, length = 3, wallCoord = 0, color = BlockColor.Red });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 1, length = 2, wallCoord = 0, color = BlockColor.Blue });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 0, length = 2, wallCoord = 5, color = BlockColor.Green });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 1, length = 2, wallCoord = 5, color = BlockColor.Yellow });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 2, length = 2, wallCoord = 5, color = BlockColor.Purple });
-                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 3, length = 1, wallCoord = 0, color = BlockColor.Orange });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Top, startIndex = 2, length = 3, wallCoord = 7, color = BlockColor.Red });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Bottom, startIndex = 3, length = 2, wallCoord = 0, color = BlockColor.Blue });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 2, length = 2, wallCoord = 0, color = BlockColor.Green });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 4, length = 2, wallCoord = 7, color = BlockColor.Yellow });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Left, startIndex = 4, length = 2, wallCoord = 0, color = BlockColor.Purple });
+                level.exits.Add(new ExitGateData { wall = WallDirection.Right, startIndex = 2, length = 2, wallCoord = 7, color = BlockColor.Orange });
 
-                level.blocks.Add(new BlockPlacementData { shape = s3x1, color = BlockColor.Red, anchor = new Vector2Int(1, 1) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Blue, anchor = new Vector2Int(0, 1) });
-                level.blocks.Add(new BlockPlacementData { shape = sL3Flip, color = BlockColor.Green, anchor = new Vector2Int(3, 0) });
-                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Yellow, anchor = new Vector2Int(1, 4) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x2, color = BlockColor.Purple, anchor = new Vector2Int(4, 2) });
-                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Orange, anchor = new Vector2Int(1, 3) });
+                level.blocks.Add(new BlockPlacementData { shape = s3x1, color = BlockColor.Red, anchor = new Vector2Int(2, 6), unlockCount = 6 });
+                level.blocks.Add(new BlockPlacementData { shape = s2x2, color = BlockColor.Blue, anchor = new Vector2Int(3, 1), unlockCount = 7 });
+                level.blocks.Add(new BlockPlacementData { shape = sL3, color = BlockColor.Green, anchor = new Vector2Int(2, 3), unlockCount = 2 });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Yellow, anchor = new Vector2Int(3, 4), unlockCount = 1 });
+                level.blocks.Add(new BlockPlacementData { shape = s2x1, color = BlockColor.Purple, anchor = new Vector2Int(3, 5), unlockCount = 4 });
+                level.blocks.Add(new BlockPlacementData { shape = sL3Flip, color = BlockColor.Orange, anchor = new Vector2Int(5, 3), unlockCount = 1 });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Red, anchor = new Vector2Int(1, 6), unlockCount = 3 });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Blue, anchor = new Vector2Int(1, 3), unlockCount = 2 });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Yellow, anchor = new Vector2Int(6, 1) });
+                level.blocks.Add(new BlockPlacementData { shape = s1x1, color = BlockColor.Purple, anchor = new Vector2Int(1, 2), unlockCount = 5 });
             });
         }
 

@@ -16,8 +16,9 @@ MonoBehaviour:
   boardConfig: {fileID: 11400000, guid: d7dd32794d7b2d24aa357761cad7a4b2, type: 2}
   rows: 5
   cols: 5
-  timeLimit: 75
+  timeLimit: 80
   maxMoves: 0
+  rewardCoins: 75
   voidCells: []
   blockedCells: []
   exits:
@@ -26,26 +27,44 @@ MonoBehaviour:
     length: 2
     wallCoord: 4
     color: 0
-  - wall: 3
-    startIndex: 1
+  - wall: 1
+    startIndex: 2
     length: 2
-    wallCoord: 4
+    wallCoord: 0
     color: 1
   - wall: 2
-    startIndex: 3
-    length: 1
+    startIndex: 1
+    length: 2
     wallCoord: 0
     color: 2
+  - wall: 3
+    startIndex: 2
+    length: 2
+    wallCoord: 4
+    color: 3
+  - wall: 0
+    startIndex: 4
+    length: 1
+    wallCoord: 4
+    color: 4
   blocks:
   - shape: {fileID: 11400000, guid: b3eab2e598667d045aa3e99e541e629c, type: 2}
     color: 0
-    anchor: {x: 1, y: 2}
+    anchor: {x: 1, y: 1}
+    unlockCount: 0
+  - shape: {fileID: 11400000, guid: b3eab2e598667d045aa3e99e541e629c, type: 2}
+    color: 1
+    anchor: {x: 2, y: 3}
     unlockCount: 0
   - shape: {fileID: 11400000, guid: 4c7206f37b7d0e640b63c0e68dc888ae, type: 2}
-    color: 1
-    anchor: {x: 2, y: 0}
+    color: 2
+    anchor: {x: 3, y: 1}
+    unlockCount: 0
+  - shape: {fileID: 11400000, guid: 4c7206f37b7d0e640b63c0e68dc888ae, type: 2}
+    color: 3
+    anchor: {x: 1, y: 2}
     unlockCount: 0
   - shape: {fileID: 11400000, guid: cef6b7b2b678876488dcf6af5ffaf990, type: 2}
-    color: 2
-    anchor: {x: 0, y: 3}
+    color: 4
+    anchor: {x: 0, y: 4}
     unlockCount: 0
