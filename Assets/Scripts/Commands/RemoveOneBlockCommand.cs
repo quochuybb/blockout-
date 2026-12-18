@@ -2,9 +2,6 @@ using BlockOut.Core;
 
 namespace BlockOut.Commands
 {
-    /// <summary>
-    /// Immediately clears one active block from the board.
-    /// </summary>
     public sealed class RemoveOneBlockCommand : IItemCommand
     {
         public bool CanExecute(ItemCommandContext context)

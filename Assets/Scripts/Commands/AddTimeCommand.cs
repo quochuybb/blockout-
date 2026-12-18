@@ -2,9 +2,6 @@ using BlockOut.Core;
 
 namespace BlockOut.Commands
 {
-    /// <summary>
-    /// Adds bonus seconds to the active level timer.
-    /// </summary>
     public sealed class AddTimeCommand : IItemCommand
     {
         public bool CanExecute(ItemCommandContext context)

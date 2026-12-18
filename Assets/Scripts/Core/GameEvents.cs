@@ -26,8 +26,6 @@ namespace BlockOut.Core
         public Vector2Int NewAnchor;
         public bool IsConsumed;
         public WallDirection ExitWall;
-        public bool HasMoveLimit;
-        public int RemainingMoves;
     }
 
     public struct SaveProgressPayload
@@ -42,17 +40,15 @@ namespace BlockOut.Core
 
     public static class GameEvents
     {
-        // Auth & Progress (UI / GameManager / ShopManager <-> BackendManager)
         public static event Action<string, string> OnLoginRequested;
         public static event Action<string, string> OnRegisterRequested;
+        public static event Action OnPlayOfflineRequested;
         public static event Action OnLogoutRequested;
         public static event Action<UserProgressData> OnAuthSucceeded;
         public static event Action<string> OnAuthFailed;
         public static event Action<SaveProgressPayload> OnSaveProgressRequested;
         public static event Action<UserProgressData> OnProgressSaved;
-        public static event Action<string> OnProgressSaveFailed;
 
-        // Economy, Shop & Item Commands
         public static event Action<int> OnRewardCoinsGranted;
         public static event Action<int> OnCoinsChanged;
         public static event Action OnInventoryChanged;
@@ -61,7 +57,6 @@ namespace BlockOut.Core
         public static event Action<ShopItemSO> OnItemExecuted;
         public static event Action<string> OnItemActionFailed;
 
-        // Online Ranked & Leaderboard
         public static event Action OnOpenRankingRequested;
         public static event Action<LeaderboardResponse> OnLeaderboardLoaded;
         public static event Action OnFindRankedMatchRequested;
@@ -72,30 +67,26 @@ namespace BlockOut.Core
         public static event Action<WsMatchFinishedMessage> OnRankedMatchFinished;
         public static event Action<string> OnRankedError;
 
-        // Input / UI -> GameManager
         public static event Action OnPlayRequested;
         public static event Action OnRestartRequested;
         public static event Action OnNextLevelRequested;
         public static event Action OnReturnToMenuRequested;
         public static event Action<PlayerInteractionData> OnPlayerInteracted;
 
-        // GameManager / Managers -> Listeners (UI, Audio, VFX)
         public static event Action<GameState> OnGameStateChanged;
         public static event Action<LevelDataSO> OnLevelLoaded;
-        public static event Action<MoveResult> OnMoveExecuted;
-        public static event Action OnMoveRejected;
         public static event Action<float> OnTimeUpdated;
         public static event Action OnLevelWon;
         public static event Action OnLevelLost;
 
         public static void RaiseLoginRequested(string username, string password) => OnLoginRequested?.Invoke(username, password);
         public static void RaiseRegisterRequested(string username, string password) => OnRegisterRequested?.Invoke(username, password);
+        public static void RaisePlayOfflineRequested() => OnPlayOfflineRequested?.Invoke();
         public static void RaiseLogoutRequested() => OnLogoutRequested?.Invoke();
         public static void RaiseAuthSucceeded(UserProgressData userData) => OnAuthSucceeded?.Invoke(userData);
         public static void RaiseAuthFailed(string message) => OnAuthFailed?.Invoke(message);
         public static void RaiseSaveProgressRequested(SaveProgressPayload payload) => OnSaveProgressRequested?.Invoke(payload);
         public static void RaiseProgressSaved(UserProgressData userData) => OnProgressSaved?.Invoke(userData);
-        public static void RaiseProgressSaveFailed(string message) => OnProgressSaveFailed?.Invoke(message);
 
         public static void RaiseRewardCoinsGranted(int amount) => OnRewardCoinsGranted?.Invoke(amount);
         public static void RaiseCoinsChanged(int totalCoins) => OnCoinsChanged?.Invoke(totalCoins);
@@ -123,8 +114,6 @@ namespace BlockOut.Core
 
         public static void RaiseGameStateChanged(GameState state) => OnGameStateChanged?.Invoke(state);
         public static void RaiseLevelLoaded(LevelDataSO data) => OnLevelLoaded?.Invoke(data);
-        public static void RaiseMoveExecuted(MoveResult result) => OnMoveExecuted?.Invoke(result);
-        public static void RaiseMoveRejected() => OnMoveRejected?.Invoke();
         public static void RaiseTimeUpdated(float remainingSeconds) => OnTimeUpdated?.Invoke(remainingSeconds);
         public static void RaiseLevelWon() => OnLevelWon?.Invoke();
         public static void RaiseLevelLost() => OnLevelLost?.Invoke();

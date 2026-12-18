@@ -9,7 +9,7 @@ namespace BlockOut.Data
     {
         public BlockColor blockColor;
         public Color displayColor;
-        public Material material; // Dùng nếu render 3D / MeshRenderer
+        public Material material;
     }
 
     [CreateAssetMenu(fileName = "BoardConfig_Default", menuName = "BlockOut/Board Config", order = 2)]

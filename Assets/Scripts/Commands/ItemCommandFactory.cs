@@ -3,9 +3,6 @@ using BlockOut.Data;
 
 namespace BlockOut.Commands
 {
-    /// <summary>
-    /// Maps <see cref="ItemType"/> definitions to concrete <see cref="IItemCommand"/> handlers.
-    /// </summary>
     public static class ItemCommandFactory
     {
         private static readonly Dictionary<ItemType, IItemCommand> Commands = new Dictionary<ItemType, IItemCommand>

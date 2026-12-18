@@ -17,9 +17,6 @@ namespace BlockOut.Commands
         }
     }
 
-    /// <summary>
-    /// Command contract for executing a shop item's gameplay effect.
-    /// </summary>
     public interface IItemCommand
     {
         bool CanExecute(ItemCommandContext context);

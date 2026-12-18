@@ -36,10 +36,6 @@ namespace BlockOut.Gameplay
         public List<SolveStep> Steps = new List<SolveStep>();
     }
 
-    /// <summary>
-    /// Pure C# Breadth-First Search (BFS) solver for <see cref="LevelDataSO"/>.
-    /// Verifies whether a level is solvable and computes the minimum number of player drag moves.
-    /// </summary>
     public static class LevelSolver
     {
         private const int ConsumedSentinel = -999;
@@ -182,7 +178,6 @@ namespace BlockOut.Gameplay
                     return result;
                 }
 
-                // First pass: check if any unlocked block can exit in 1 drag move (strictly dominant transition)
                 bool foundImmediateExit = false;
                 var dragMoves = new List<(int blockId, Vector2Int targetAnchor, bool exits, WallDirection wall)>();
 

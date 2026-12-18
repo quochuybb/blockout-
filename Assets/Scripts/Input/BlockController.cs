@@ -5,10 +5,6 @@ using BlockOut.Managers;
 
 namespace BlockOut.InputSystem
 {
-    /// <summary>
-    /// Handles picking up, dragging, and releasing blocks using mouse/touch input,
-    /// forwarding interactions to <see cref="GameManager"/> through <see cref="GameEvents"/>.
-    /// </summary>
     public class BlockController : MonoBehaviour
     {
         [SerializeField] private Camera targetCamera;

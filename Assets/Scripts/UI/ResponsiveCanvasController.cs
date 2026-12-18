@@ -4,10 +4,6 @@ using UnityEngine.UI;
 
 namespace BlockOut.UI
 {
-    /// <summary>
-    /// Dynamically adapts <see cref="CanvasScaler"/> between portrait and landscape Android form factors
-    /// (phones, foldables, tablets, Resizable AVD) and fits designated HUD panels inside <see cref="Screen.safeArea"/>.
-    /// </summary>
     [RequireComponent(typeof(Canvas), typeof(CanvasScaler))]
     public class ResponsiveCanvasController : MonoBehaviour
     {

@@ -4,10 +4,6 @@ using BlockOut.Data;
 
 namespace BlockOut.Gameplay
 {
-    /// <summary>
-    /// Visual representation of a single movable color block.
-    /// Handles lift feedback, smooth grid gliding, and exit-gate consumption animation.
-    /// </summary>
     public class BlockView : MonoBehaviour
     {
         private const float PickupScaleMultiplier = 1.07f;
@@ -123,7 +119,6 @@ namespace BlockOut.Gameplay
 
         private IEnumerator ConsumeRoutine(Vector3 gateAnchorWorld, Vector2Int outwardDir, float slideDistance)
         {
-            // First glide cleanly onto the gate-aligned grid cell so exit never looks offset
             Vector3 alignedStart = new Vector3(gateAnchorWorld.x, gateAnchorWorld.y, transform.position.z);
             while ((transform.position - alignedStart).sqrMagnitude > 0.0001f)
             {

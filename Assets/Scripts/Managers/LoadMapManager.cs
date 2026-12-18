@@ -6,10 +6,6 @@ using BlockOut.Gameplay;
 
 namespace BlockOut.Managers
 {
-    /// <summary>
-    /// Reads <see cref="LevelDataSO"/>, <see cref="BoardConfigSO"/>, and <see cref="BlockShapeSO"/>
-    /// to build the playable board, obstacles, walls, exit gates, and color blocks.
-    /// </summary>
     public class LoadMapManager : MonoBehaviour
     {
         [Header("Scene Hierarchy")]

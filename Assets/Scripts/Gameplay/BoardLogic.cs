@@ -5,10 +5,6 @@ using BlockOut.Data;
 
 namespace BlockOut.Gameplay
 {
-    /// <summary>
-    /// Pure C# board state and rule engine for Block Out!
-    /// Handles grid collision, multi-cell shapes, unlock counts, and matching-color gate exits.
-    /// </summary>
     public class BoardLogic
     {
         private sealed class RuntimeBlock
@@ -138,7 +134,6 @@ namespace BlockOut.Gameplay
                 Vector2Int delta = interaction.TargetGrid - block.Anchor;
                 if (!TryChooseStep(block, delta, out Vector2Int stepDir))
                 {
-                    // Blocked in desired direction: check if pushing straight into a matching exit gate
                     Vector2Int primaryPush = GetPrimaryDirection(delta);
                     Vector2Int secondaryPush = GetSecondaryDirection(delta);
                     if ((primaryPush != Vector2Int.zero && TryConsumeAtGate(block, primaryPush, out WallDirection exitWall)) ||
@@ -158,7 +153,6 @@ namespace BlockOut.Gameplay
                 }
             }
 
-            // Also allow consuming when block is already at the gate and player pushes outward past the border
             if (interaction.PushDirection != Vector2Int.zero &&
                 !CanPlaceBlockAt(block.BlockId, block.Anchor + interaction.PushDirection) &&
                 TryConsumeAtGate(block, interaction.PushDirection, out WallDirection gateWall))
@@ -172,9 +166,7 @@ namespace BlockOut.Gameplay
                 {
                     IsValid = false,
                     BlockId = block.BlockId,
-                    NewAnchor = block.Anchor,
-                    HasMoveLimit = HasMoveLimit,
-                    RemainingMoves = RemainingMoves
+                    NewAnchor = block.Anchor
                 };
             }
 
@@ -183,9 +175,7 @@ namespace BlockOut.Gameplay
                 IsValid = true,
                 BlockId = block.BlockId,
                 NewAnchor = block.Anchor,
-                IsConsumed = false,
-                HasMoveLimit = HasMoveLimit,
-                RemainingMoves = RemainingMoves
+                IsConsumed = false
             };
         }
 
@@ -267,9 +257,7 @@ namespace BlockOut.Gameplay
                 IsValid = true,
                 BlockId = block.BlockId,
                 NewAnchor = block.Anchor,
-                IsConsumed = false,
-                HasMoveLimit = HasMoveLimit,
-                RemainingMoves = RemainingMoves
+                IsConsumed = false
             };
             return true;
         }
@@ -321,9 +309,7 @@ namespace BlockOut.Gameplay
             {
                 IsValid = countedMove,
                 BlockId = blockId,
-                NewAnchor = _activeBlocks.TryGetValue(blockId, out RuntimeBlock b) ? b.Anchor : default,
-                HasMoveLimit = HasMoveLimit,
-                RemainingMoves = RemainingMoves
+                NewAnchor = _activeBlocks.TryGetValue(blockId, out RuntimeBlock b) ? b.Anchor : default
             };
         }
 
@@ -344,9 +330,7 @@ namespace BlockOut.Gameplay
                 BlockId = block.BlockId,
                 NewAnchor = block.Anchor,
                 IsConsumed = true,
-                ExitWall = exitWall,
-                HasMoveLimit = HasMoveLimit,
-                RemainingMoves = RemainingMoves
+                ExitWall = exitWall
             };
         }
 
@@ -539,7 +523,6 @@ namespace BlockOut.Gameplay
                     continue;
                 }
 
-                // Ensure every cell between this concave edge cell and the gate edge is unobstructed
                 for (int step = 1; step <= dist; step++)
                 {
                     if (!IsCellFree(edgeCell + outward * step, block.BlockId))

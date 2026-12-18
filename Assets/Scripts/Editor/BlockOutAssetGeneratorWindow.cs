@@ -14,26 +14,19 @@ using BlockOut.UI;
 
 namespace BlockOut.EditorTools
 {
-    /// <summary>
-    /// Unity Editor window for generating <see cref="BoardConfigSO"/>, <see cref="BlockShapeSO"/>,
-    /// and <see cref="LevelDataSO"/> assets under Assets/ScriptObjects.
-    /// </summary>
     public class BlockOutAssetGeneratorWindow : EditorWindow
     {
         private string _rootFolder = "Assets/ScriptObjects";
         private bool _overwriteExisting = false;
 
-        // Custom BlockShapeSO creator fields
         private string _shapeName = "Shape_Custom";
         private readonly bool[,] _shapeGrid = new bool[4, 4];
 
-        // Custom BoardConfigSO creator fields
         private string _configName = "BoardConfig_Default";
         private float _cellSize = 1f;
         private float _cellSpacing = 0.05f;
         private float _dragMoveSpeed = 35f;
 
-        // Custom LevelDataSO creator fields
         private int _levelNumber = 1;
         private int _rows = 6;
         private int _cols = 6;
@@ -41,7 +34,6 @@ namespace BlockOut.EditorTools
         private int _maxMoves = 0;
         private BoardConfigSO _selectedBoardConfig;
 
-        // Level Solver tool fields
         private LevelDataSO _solverTargetLevel;
         private int _solverMaxStates = 50000;
         private readonly List<SolveResult> _solverResults = new List<SolveResult>();
@@ -416,7 +408,6 @@ namespace BlockOut.EditorTools
             EnsureFolderExists(shapesFolder);
             EnsureFolderExists(levelsFolder);
 
-            // 1. BoardConfigSO
             string configPath = CombineAssetPath(configFolder, "BoardConfig_Default.asset");
             BoardConfigSO boardConfig = CreateOrLoadAsset<BoardConfigSO>(configPath, overwrite, out bool configCreated);
             if (boardConfig != null)
@@ -432,7 +423,6 @@ namespace BlockOut.EditorTools
                 boardConfig = AssetDatabase.LoadAssetAtPath<BoardConfigSO>(configPath);
             }
 
-            // 2. BlockShapeSO set
             BlockShapeSO s1x1 = CreateShape(shapesFolder, "Shape_1x1", overwrite, new[] { new Vector2Int(0, 0) });
             BlockShapeSO s2x1 = CreateShape(shapesFolder, "Shape_2x1", overwrite, new[] { new Vector2Int(0, 0), new Vector2Int(1, 0) });
             BlockShapeSO s1x2 = CreateShape(shapesFolder, "Shape_1x2", overwrite, new[] { new Vector2Int(0, 0), new Vector2Int(0, 1) });
@@ -441,14 +431,12 @@ namespace BlockOut.EditorTools
             BlockShapeSO sL3 = CreateShape(shapesFolder, "Shape_L3", overwrite, new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1) });
             BlockShapeSO sL3Flip = CreateShape(shapesFolder, "Shape_L3_Flipped", overwrite, new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1) });
 
-            // 3. 5 Sample Levels with progressive difficulty
             CreateSampleLevel1(levelsFolder, boardConfig, s1x1, overwrite);
             CreateSampleLevel2(levelsFolder, boardConfig, s1x1, s2x1, s1x2, overwrite);
             CreateSampleLevel3(levelsFolder, boardConfig, s2x1, s1x2, sL3, overwrite);
             CreateSampleLevel4(levelsFolder, boardConfig, s2x1, s1x2, s2x2, sL3, overwrite);
             CreateSampleLevel5(levelsFolder, boardConfig, s1x1, s2x1, s1x2, s3x1, sL3Flip, overwrite);
 
-            // 4. 3 Default ShopItemSO assets
             GenerateDefaultShopItems(rootFolder, overwrite);
 
             AssetDatabase.SaveAssets();
@@ -889,7 +877,6 @@ namespace BlockOut.EditorTools
 
         private static void SetupSceneManagersAndUI()
         {
-            // 1. Ensure MapRoot
             GameObject mapRootGo = GameObject.Find("MapRoot");
             if (mapRootGo == null)
             {
@@ -898,7 +885,6 @@ namespace BlockOut.EditorTools
             }
             mapRootGo.transform.position = Vector3.zero;
 
-            // 2. Ensure LoadMapManager
             LoadMapManager loadMapManager = FindOrCreateComponent<LoadMapManager>("LoadMapManager");
             var loadSo = new SerializedObject(loadMapManager);
             loadSo.FindProperty("mapRoot").objectReferenceValue = mapRootGo.transform;
@@ -916,7 +902,6 @@ namespace BlockOut.EditorTools
             }
             loadSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // 3. Ensure BoardManager & BlockController
             BoardManager boardManager = FindOrCreateComponent<BoardManager>("BoardManager");
             var bmSo = new SerializedObject(boardManager);
             bmSo.FindProperty("loadMapManager").objectReferenceValue = loadMapManager;
@@ -942,7 +927,6 @@ namespace BlockOut.EditorTools
                 fitterSo.ApplyModifiedPropertiesWithoutUndo();
             }
 
-            // 4. Ensure BackendManager, RankedMatchManager & GameManager
             BackendManager backendManager = FindOrCreateComponent<BackendManager>("BackendManager");
             RankedMatchManager rankedMatchManager = FindOrCreateComponent<RankedMatchManager>("RankedMatchManager");
 
@@ -957,7 +941,6 @@ namespace BlockOut.EditorTools
                 levelsProp.InsertArrayElementAtIndex(i);
                 levelsProp.GetArrayElementAtIndex(i).objectReferenceValue = sortedLevels[i];
             }
-            gmSo.FindProperty("startingLevelIndex").intValue = 0;
             gmSo.FindProperty("loadMapManager").objectReferenceValue = loadMapManager;
             gmSo.FindProperty("boardManager").objectReferenceValue = boardManager;
             gmSo.FindProperty("backendManager").objectReferenceValue = backendManager;
@@ -969,7 +952,6 @@ namespace BlockOut.EditorTools
             rmSo.FindProperty("gameManager").objectReferenceValue = gameManager;
             rmSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // 5. Ensure ShopManager & ShopItemSO catalog
             ShopManager shopManager = FindOrCreateComponent<ShopManager>("ShopManager");
             List<ShopItemSO> shopItems = LoadAllShopItems();
             if (shopItems.Count == 0)
@@ -989,7 +971,6 @@ namespace BlockOut.EditorTools
             shopSo.FindProperty("boardManager").objectReferenceValue = boardManager;
             shopSo.ApplyModifiedPropertiesWithoutUndo();
 
-            // 6. Setup UIManager & Panels in Canvas
             SetupSceneUI(shopManager, gameManager);
 
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
@@ -1020,7 +1001,6 @@ namespace BlockOut.EditorTools
 
             Transform canvasTransform = canvas.transform;
 
-            // Group existing BG + Buttons under MainMenuPanel so BG hides when Playing
             Transform mainMenuTransform = canvasTransform.Find("MainMenuPanel");
             if (mainMenuTransform == null)
             {
@@ -1073,7 +1053,6 @@ namespace BlockOut.EditorTools
             menuCoinsLabel.color = new Color(1f, 0.85f, 0.30f, 1f);
             Button logoutButton = FindOrCreateButton(menuButtonsParent, "LogoutButton", "Logout", new Vector2(0f, 1f), new Vector2(125f, -95f), new Vector2(190f, 84f), new Color(0.55f, 0.24f, 0.24f, 0.9f), 30f);
 
-            // Shop Panel
             Transform shopTransform = canvasTransform.Find("ShopPanel");
             if (shopTransform == null)
             {
@@ -1090,7 +1069,6 @@ namespace BlockOut.EditorTools
             Transform shopItemsContainer = EnsureVerticalContainer(shopTransform, "ShopItemsContainer", new Vector2(0f, 0.5f), new Vector2(0f, -20f), new Vector2(900f, 920f));
             Button shopCloseButton = FindOrCreateButton(shopTransform, "CloseShopButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 120f), new Vector2(320f, 100f), new Color(0.32f, 0.35f, 0.44f, 1f), 36f);
 
-            // Ranking & Leaderboard Panel
             Transform rankingTransform = canvasTransform.Find("RankingPanel");
             if (rankingTransform == null)
             {
@@ -1108,7 +1086,6 @@ namespace BlockOut.EditorTools
             Button findRankedMatchButton = FindOrCreateButton(rankingTransform, "FindRankedMatchButton", "Find 1v1 Match (5 Maps)", new Vector2(0.5f, 0f), new Vector2(0f, 235f), new Vector2(560f, 105f), new Color(0.22f, 0.68f, 0.38f, 1f), 34f);
             Button rankingCloseButton = FindOrCreateButton(rankingTransform, "CloseRankingButton", "Close", new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(320f, 90f), new Color(0.32f, 0.35f, 0.44f, 1f), 34f);
 
-            // Matchmaking Searching Panel
             Transform matchmakingTransform = canvasTransform.Find("MatchmakingPanel");
             if (matchmakingTransform == null)
             {
@@ -1118,7 +1095,6 @@ namespace BlockOut.EditorTools
             TextMeshProUGUI matchmakingStatusText = EnsureCenterLabel(matchmakingTransform, "MatchmakingStatusText", "Searching opponent...", new Vector2(0f, 20f), new Vector2(820f, 120f), 34f);
             Button cancelMatchmakingButton = FindOrCreateButton(matchmakingTransform, "CancelMatchmakingButton", "Cancel", new Vector2(0.5f, 0.5f), new Vector2(0f, -130f), new Vector2(340f, 105f), new Color(0.75f, 0.28f, 0.28f, 1f), 36f);
 
-            // Auth Panel (Login / Register)
             Transform authTransform = canvasTransform.Find("AuthPanel");
             if (authTransform == null)
             {
@@ -1130,8 +1106,8 @@ namespace BlockOut.EditorTools
             TextMeshProUGUI authStatusText = EnsureCenterLabel(authTransform, "AuthStatusText", string.Empty, new Vector2(0f, -55f), new Vector2(760f, 60f), 30f);
             Button loginButton = FindOrCreateButton(authTransform, "LoginButton", "Login", new Vector2(0.5f, 0.5f), new Vector2(-180f, -165f), new Vector2(330f, 110f), new Color(0.22f, 0.65f, 0.38f, 1f), 38f);
             Button registerButton = FindOrCreateButton(authTransform, "RegisterButton", "Register", new Vector2(0.5f, 0.5f), new Vector2(180f, -165f), new Vector2(330f, 110f), new Color(0.25f, 0.48f, 0.85f, 1f), 38f);
+            Button playOfflineButton = FindOrCreateButton(authTransform, "PlayOfflineButton", "Play Offline (Guest)", new Vector2(0.5f, 0.5f), new Vector2(0f, -305f), new Vector2(690f, 100f), new Color(0.32f, 0.35f, 0.44f, 1f), 36f);
 
-            // Gameplay HUD Panel
             Transform gameplayTransform = canvasTransform.Find("GameplayPanel");
             if (gameplayTransform == null)
             {
@@ -1149,7 +1125,6 @@ namespace BlockOut.EditorTools
             Button restartButton = FindOrCreateButton(gameplayTransform, "RestartButton", "Restart", new Vector2(1f, 1f), new Vector2(-135f, -70f), new Vector2(210f, 84f), new Color(0.22f, 0.25f, 0.32f, 0.9f), 32f);
             Button menuButton = FindOrCreateButton(gameplayTransform, "MenuButton", "Menu", new Vector2(0f, 1f), new Vector2(125f, -70f), new Vector2(190f, 84f), new Color(0.22f, 0.25f, 0.32f, 0.9f), 32f);
 
-            // Win Panel
             Transform winTransform = canvasTransform.Find("WinPanel");
             if (winTransform == null)
             {
@@ -1160,7 +1135,6 @@ namespace BlockOut.EditorTools
             winRewardLabel.color = new Color(1f, 0.85f, 0.30f, 1f);
             Button nextLevelButton = FindOrCreateButton(winTransform, "NextLevelButton", "Next Level", new Vector2(0.5f, 0.5f), new Vector2(0f, -90f), new Vector2(400f, 120f), new Color(0.22f, 0.72f, 0.38f, 1f), 40f);
 
-            // Lose Panel
             Transform loseTransform = canvasTransform.Find("LosePanel");
             if (loseTransform == null)
             {
@@ -1169,7 +1143,6 @@ namespace BlockOut.EditorTools
             }
             Button retryButton = FindOrCreateButton(loseTransform, "RetryButton", "Retry", new Vector2(0.5f, 0.5f), new Vector2(0f, -70f), new Vector2(400f, 120f), new Color(0.85f, 0.3f, 0.28f, 1f), 40f);
 
-            // Ranked Result Panel
             Transform rankedResultTransform = canvasTransform.Find("RankedResultPanel");
             if (rankedResultTransform == null)
             {
@@ -1198,6 +1171,7 @@ namespace BlockOut.EditorTools
             uiSo.FindProperty("passwordInput").objectReferenceValue = passwordInput;
             uiSo.FindProperty("loginButton").objectReferenceValue = loginButton;
             uiSo.FindProperty("registerButton").objectReferenceValue = registerButton;
+            uiSo.FindProperty("playOfflineButton").objectReferenceValue = playOfflineButton;
             uiSo.FindProperty("authStatusText").objectReferenceValue = authStatusText;
 
             uiSo.FindProperty("mainMenuPanel").objectReferenceValue = mainMenuTransform.gameObject;

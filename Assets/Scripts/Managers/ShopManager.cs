@@ -8,10 +8,6 @@ using BlockOut.Network;
 
 namespace BlockOut.Managers
 {
-    /// <summary>
-    /// Manages player currency (coins), item inventory, shop purchases,
-    /// and executes <see cref="IItemCommand"/> effects when items are used in gameplay.
-    /// </summary>
     public class ShopManager : MonoBehaviour
     {
         [Header("Shop Catalog (Data-Driven)")]

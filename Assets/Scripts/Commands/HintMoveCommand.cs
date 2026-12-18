@@ -3,9 +3,6 @@ using BlockOut.Gameplay;
 
 namespace BlockOut.Commands
 {
-    /// <summary>
-    /// Uses <see cref="LevelSolver"/> to compute the optimal next move and execute it automatically.
-    /// </summary>
     public sealed class HintMoveCommand : IItemCommand
     {
         public bool CanExecute(ItemCommandContext context)

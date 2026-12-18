@@ -4,10 +4,6 @@ using BlockOut.Data;
 
 namespace BlockOut.Managers
 {
-    /// <summary>
-    /// Automatically adjusts the orthographic camera size and position so the loaded board
-    /// and its cell/wall/gate objects always fit cleanly on any Android screen or Resizable AVD window.
-    /// </summary>
     public class BoardCameraFitter : MonoBehaviour
     {
         [SerializeField] private Camera targetCamera;
@@ -109,7 +105,6 @@ namespace BlockOut.Managers
 
             targetCamera.orthographicSize = orthoSize;
 
-            // Shift camera slightly upward so the board sits centered below the top HUD and safe-area cutout
             float topCutoutRatio = 1f - (safeArea.yMax / Screen.height);
             float bottomCutoutRatio = safeArea.yMin / Screen.height;
             float topTotal = topCutoutRatio + topHudMarginRatio;

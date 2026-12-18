@@ -9,10 +9,6 @@ using BlockOut.Network;
 
 namespace BlockOut.UI
 {
-    /// <summary>
-    /// Handles Auth UI, Main Menu, Shop UI, Ranking/Matchmaking UI, Gameplay HUD + Item Bar,
-    /// and Solo/Ranked result panels via <see cref="GameEvents"/>.
-    /// </summary>
     public class UIManager : MonoBehaviour
     {
         [Header("Dependencies")]
@@ -25,6 +21,7 @@ namespace BlockOut.UI
         [SerializeField] private TMP_InputField passwordInput;
         [SerializeField] private Button loginButton;
         [SerializeField] private Button registerButton;
+        [SerializeField] private Button playOfflineButton;
         [SerializeField] private TextMeshProUGUI authStatusText;
 
         [Header("Main Menu UI")]
@@ -113,6 +110,7 @@ namespace BlockOut.UI
 
             RegisterButton(loginButton, OnLoginButtonClicked);
             RegisterButton(registerButton, OnRegisterButtonClicked);
+            RegisterButton(playOfflineButton, OnPlayOfflineButtonClicked);
             RegisterButton(logoutButton, OnLogoutButtonClicked);
 
             RegisterButton(playButton, OnPlayButtonClicked);
@@ -165,6 +163,7 @@ namespace BlockOut.UI
         {
             UnregisterButton(loginButton, OnLoginButtonClicked);
             UnregisterButton(registerButton, OnRegisterButtonClicked);
+            UnregisterButton(playOfflineButton, OnPlayOfflineButtonClicked);
             UnregisterButton(logoutButton, OnLogoutButtonClicked);
 
             UnregisterButton(playButton, OnPlayButtonClicked);
@@ -252,6 +251,7 @@ namespace BlockOut.UI
             GameEvents.RaiseRegisterRequested(username, password);
         }
 
+        public void OnPlayOfflineButtonClicked() => GameEvents.RaisePlayOfflineRequested();
         public void OnLogoutButtonClicked() => GameEvents.RaiseLogoutRequested();
         public void OnPlayButtonClicked() => GameEvents.RaisePlayRequested();
         public void OnRestartButtonClicked() => GameEvents.RaiseRestartRequested();
@@ -277,6 +277,18 @@ namespace BlockOut.UI
         {
             SetActive(shopPanel, false);
             SetActive(rankingPanel, true);
+
+            BackendManager backend = FindFirstObjectByType<BackendManager>(FindObjectsInactive.Include);
+            bool isOffline = backend != null && backend.IsOfflineMode;
+            if (findRankedMatchButton != null)
+            {
+                findRankedMatchButton.interactable = !isOffline;
+            }
+            if (rankingMyStatsText != null && isOffline)
+            {
+                rankingMyStatsText.text = "Offline Mode (Guest)";
+            }
+
             SetFeedback(rankingStatusText, "Loading leaderboard...", false);
             GameEvents.RaiseOpenRankingRequested();
         }
@@ -772,6 +784,7 @@ namespace BlockOut.UI
         {
             if (loginButton != null) loginButton.interactable = interactable;
             if (registerButton != null) registerButton.interactable = interactable;
+            if (playOfflineButton != null) playOfflineButton.interactable = interactable;
             SetAuthStatus(statusMessage, isError);
         }
 

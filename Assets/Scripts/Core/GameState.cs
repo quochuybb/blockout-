@@ -1,8 +1,5 @@
 namespace BlockOut.Core
 {
-    /// <summary>
-    /// High-level lifecycle states controlled by <see cref="Managers.GameManager"/>.
-    /// </summary>
     public enum GameState
     {
         None = 0,

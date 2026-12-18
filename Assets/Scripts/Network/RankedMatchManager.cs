@@ -11,10 +11,6 @@ using BlockOut.Managers;
 
 namespace BlockOut.Network
 {
-    /// <summary>
-    /// Thread-safe WebSocket client for 1v1 5-map ranked races on BE_BlockOut (/ws).
-    /// Receives packets on background tasks and dispatches them safely on Unity's main thread.
-    /// </summary>
     public class RankedMatchManager : MonoBehaviour
     {
         [SerializeField] private BackendManager backendManager;
@@ -111,9 +107,9 @@ namespace BlockOut.Network
                 return;
             }
 
-            if (backendManager == null || !backendManager.IsLoggedIn)
+            if (backendManager == null || backendManager.IsOfflineMode || !backendManager.IsLoggedIn)
             {
-                GameEvents.RaiseRankedError("Please log in to play Ranked.");
+                GameEvents.RaiseRankedError("Please log in online to play Ranked 1v1.");
                 return;
             }
 
@@ -211,7 +207,6 @@ namespace BlockOut.Network
             }
             catch (OperationCanceledException)
             {
-                // Normal shutdown
             }
             catch (Exception ex)
             {

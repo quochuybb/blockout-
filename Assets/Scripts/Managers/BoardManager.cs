@@ -7,10 +7,6 @@ using BlockOut.InputSystem;
 
 namespace BlockOut.Managers
 {
-    /// <summary>
-    /// Bridges pure <see cref="BoardLogic"/> rules with visual <see cref="BlockView"/> objects
-    /// spawned by <see cref="LoadMapManager"/>.
-    /// </summary>
     public class BoardManager : MonoBehaviour
     {
         [SerializeField] private LoadMapManager loadMapManager;
@@ -94,7 +90,6 @@ namespace BlockOut.Managers
             }
 
             SyncMoveVisual(result);
-            GameEvents.RaiseMoveExecuted(result);
             return true;
         }
 
@@ -123,7 +118,6 @@ namespace BlockOut.Managers
                 }
 
                 SyncMoveVisual(moveResult);
-                GameEvents.RaiseMoveExecuted(moveResult);
                 return true;
             }
             finally

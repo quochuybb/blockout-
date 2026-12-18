@@ -7,17 +7,12 @@ using BlockOut.Network;
 
 namespace BlockOut.Managers
 {
-    /// <summary>
-    /// Central game orchestrator.
-    /// Coordinates Solo progression, Auth/Save, Shop items, and 1v1 Ranked 5-map races.
-    /// </summary>
     public class GameManager : MonoBehaviour
     {
         private const float WinPanelDelaySeconds = 0.25f;
 
         [Header("Levels (Data-Driven)")]
         [SerializeField] private List<LevelDataSO> levels = new List<LevelDataSO>();
-        [SerializeField] private int startingLevelIndex = 0;
 
         [Header("Sub-Managers")]
         [SerializeField] private LoadMapManager loadMapManager;
@@ -29,7 +24,6 @@ namespace BlockOut.Managers
         private float _remainingTime;
         private Coroutine _winDelayCoroutine;
 
-        // Ranked 5-map race state
         private int[] _rankedMaps;
         private int _rankedStageIndex;
         private bool _waitingRankedResult;
@@ -44,28 +38,9 @@ namespace BlockOut.Managers
 
         private void Awake()
         {
-            if (backendManager == null)
-            {
-                backendManager = FindFirstObjectByType<BackendManager>(FindObjectsInactive.Include);
-                if (backendManager == null)
-                {
-                    backendManager = new GameObject("BackendManager").AddComponent<BackendManager>();
-                }
-            }
-
-            if (FindFirstObjectByType<ShopManager>(FindObjectsInactive.Include) == null)
-            {
-                new GameObject("ShopManager").AddComponent<ShopManager>();
-            }
-
-            if (rankedMatchManager == null)
-            {
-                rankedMatchManager = FindFirstObjectByType<RankedMatchManager>(FindObjectsInactive.Include);
-                if (rankedMatchManager == null)
-                {
-                    rankedMatchManager = new GameObject("RankedMatchManager").AddComponent<RankedMatchManager>();
-                }
-            }
+            backendManager = EnsureManager(backendManager, "BackendManager");
+            EnsureManager<ShopManager>(null, "ShopManager");
+            rankedMatchManager = EnsureManager(rankedMatchManager, "RankedMatchManager");
         }
 
         private void OnEnable()
@@ -104,7 +79,6 @@ namespace BlockOut.Managers
 
         private void Start()
         {
-            CurrentLevelIndex = Mathf.Clamp(startingLevelIndex, 0, Mathf.Max(0, levels.Count - 1));
             SetState(GameState.Auth);
         }
 
@@ -120,15 +94,7 @@ namespace BlockOut.Managers
 
             if (_remainingTime <= 0f)
             {
-                if (IsRankedMatch)
-                {
-                    StartRankedStage(_rankedStageIndex);
-                }
-                else
-                {
-                    SetState(GameState.Lost);
-                    GameEvents.RaiseLevelLost();
-                }
+                TriggerLossOrRetryStage();
             }
         }
 
@@ -150,7 +116,28 @@ namespace BlockOut.Managers
             return result.Count > 0 ? result.ToArray() : new[] { 1 };
         }
 
-        public void StartLevel(int levelIndex)
+        public void AddRemainingTime(float extraSeconds)
+        {
+            if (!_hasTimeLimit || extraSeconds <= 0f)
+            {
+                return;
+            }
+
+            _remainingTime += extraSeconds;
+            GameEvents.RaiseTimeUpdated(_remainingTime);
+        }
+
+        public void CheckWinAfterCommand()
+        {
+            if (CurrentState != GameState.Playing || boardManager == null || _winDelayCoroutine != null)
+            {
+                return;
+            }
+
+            EvaluateBoardOutcome();
+        }
+
+        private void StartSoloLevel(int levelIndex)
         {
             IsRankedMatch = false;
             _waitingRankedResult = false;
@@ -166,17 +153,12 @@ namespace BlockOut.Managers
 
             _rankedStageIndex = stageIndex;
             _waitingRankedResult = false;
-            int levelIdx = FindLevelIndexByNumber(_rankedMaps[stageIndex]);
-            LoadLevelAtIndex(levelIdx);
+            LoadLevelAtIndex(FindLevelIndexByNumber(_rankedMaps[stageIndex]));
         }
 
         private void LoadLevelAtIndex(int levelIndex)
         {
-            if (_winDelayCoroutine != null)
-            {
-                StopCoroutine(_winDelayCoroutine);
-                _winDelayCoroutine = null;
-            }
+            StopWinDelay();
 
             if (levels == null || levels.Count == 0)
             {
@@ -192,6 +174,12 @@ namespace BlockOut.Managers
                 return;
             }
 
+            if (loadMapManager == null)
+            {
+                Debug.LogError("[GameManager] LoadMapManager reference is missing.");
+                return;
+            }
+
             CurrentLevelIndex = clampedIndex;
             SetState(GameState.Loading);
 
@@ -200,16 +188,7 @@ namespace BlockOut.Managers
             GameEvents.RaiseTimeUpdated(_remainingTime);
 
             boardManager?.InitializeBoard(levelData);
-
-            if (loadMapManager != null)
-            {
-                loadMapManager.LoadLevel(levelData);
-            }
-            else
-            {
-                Debug.LogError("[GameManager] LoadMapManager reference is missing.");
-                return;
-            }
+            loadMapManager.LoadLevel(levelData);
 
             SetState(GameState.Playing);
         }
@@ -226,17 +205,8 @@ namespace BlockOut.Managers
 
         private void HandleLogoutRequested()
         {
-            if (_winDelayCoroutine != null)
-            {
-                StopCoroutine(_winDelayCoroutine);
-                _winDelayCoroutine = null;
-            }
-
-            if (IsRankedMatch)
-            {
-                rankedMatchManager?.ForfeitActiveMatch();
-                IsRankedMatch = false;
-            }
+            StopWinDelay();
+            AbortRankedIfActive();
 
             _waitingRankedResult = false;
             loadMapManager?.ClearCurrentMap();
@@ -244,10 +214,7 @@ namespace BlockOut.Managers
             SetState(GameState.Auth);
         }
 
-        private void HandlePlayRequested()
-        {
-            StartLevel(CurrentLevelIndex);
-        }
+        private void HandlePlayRequested() => StartSoloLevel(CurrentLevelIndex);
 
         private void HandleRestartRequested()
         {
@@ -257,7 +224,7 @@ namespace BlockOut.Managers
             }
             else
             {
-                StartLevel(CurrentLevelIndex);
+                StartSoloLevel(CurrentLevelIndex);
             }
         }
 
@@ -268,22 +235,16 @@ namespace BlockOut.Managers
                 return;
             }
 
-            int nextIndex = (CurrentLevelIndex + 1) % levels.Count;
-            StartLevel(nextIndex);
+            StartSoloLevel((CurrentLevelIndex + 1) % levels.Count);
         }
 
         private void HandleReturnToMenuRequested()
         {
-            if (_winDelayCoroutine != null)
-            {
-                StopCoroutine(_winDelayCoroutine);
-                _winDelayCoroutine = null;
-            }
+            StopWinDelay();
 
             if (IsRankedMatch)
             {
-                rankedMatchManager?.ForfeitActiveMatch();
-                IsRankedMatch = false;
+                AbortRankedIfActive();
             }
             else if (CurrentState == GameState.Won && levels != null && levels.Count > 0)
             {
@@ -295,10 +256,7 @@ namespace BlockOut.Managers
             SetState(GameState.MainMenu);
         }
 
-        private void HandleRankedSearching(int waitSeconds)
-        {
-            SetState(GameState.Matchmaking);
-        }
+        private void HandleRankedSearching(int waitSeconds) => SetState(GameState.Matchmaking);
 
         private void HandleCancelRankedMatch()
         {
@@ -325,11 +283,7 @@ namespace BlockOut.Managers
 
         private void HandleRankedMatchFinished(WsMatchFinishedMessage msg)
         {
-            if (_winDelayCoroutine != null)
-            {
-                StopCoroutine(_winDelayCoroutine);
-                _winDelayCoroutine = null;
-            }
+            StopWinDelay();
 
             IsRankedMatch = false;
             _waitingRankedResult = false;
@@ -361,56 +315,31 @@ namespace BlockOut.Managers
             MoveResult result = boardManager.ProcessInteraction(interaction);
             if (!result.IsValid)
             {
-                if (interaction.Type != InteractionType.Release)
-                {
-                    GameEvents.RaiseMoveRejected();
-                }
                 return;
             }
 
-            GameEvents.RaiseMoveExecuted(result);
+            EvaluateBoardOutcome();
+        }
 
+        private void EvaluateBoardOutcome()
+        {
             if (boardManager.IsLevelWon())
             {
                 _winDelayCoroutine = StartCoroutine(DelayedWinRoutine());
             }
             else if (boardManager.IsLevelLost())
             {
-                if (IsRankedMatch)
-                {
-                    StartRankedStage(_rankedStageIndex);
-                }
-                else
-                {
-                    SetState(GameState.Lost);
-                    GameEvents.RaiseLevelLost();
-                }
+                TriggerLossOrRetryStage();
             }
         }
 
-        public void AddRemainingTime(float extraSeconds)
+        private void TriggerLossOrRetryStage()
         {
-            if (!_hasTimeLimit || extraSeconds <= 0f)
+            if (IsRankedMatch)
             {
-                return;
+                StartRankedStage(_rankedStageIndex);
             }
-
-            _remainingTime += extraSeconds;
-            GameEvents.RaiseTimeUpdated(_remainingTime);
-        }
-
-        public void CheckWinAfterCommand()
-        {
-            if (CurrentState != GameState.Playing || boardManager == null || _winDelayCoroutine != null)
-            {
-                return;
-            }
-
-            if (boardManager.IsLevelWon())
-            {
-                _winDelayCoroutine = StartCoroutine(DelayedWinRoutine());
-            }
-            else if (boardManager.IsLevelLost())
+            else
             {
                 SetState(GameState.Lost);
                 GameEvents.RaiseLevelLost();
@@ -438,7 +367,6 @@ namespace BlockOut.Managers
             }
 
             GrantRewardAndSaveProgress();
-
             SetState(GameState.Won);
             GameEvents.RaiseLevelWon();
         }
@@ -486,6 +414,26 @@ namespace BlockOut.Managers
             return Mathf.Clamp(levelNumber - 1, 0, levels.Count - 1);
         }
 
+        private void AbortRankedIfActive()
+        {
+            if (!IsRankedMatch)
+            {
+                return;
+            }
+
+            rankedMatchManager?.ForfeitActiveMatch();
+            IsRankedMatch = false;
+        }
+
+        private void StopWinDelay()
+        {
+            if (_winDelayCoroutine != null)
+            {
+                StopCoroutine(_winDelayCoroutine);
+                _winDelayCoroutine = null;
+            }
+        }
+
         private void SetState(GameState newState)
         {
             if (CurrentState == newState)
@@ -495,6 +443,17 @@ namespace BlockOut.Managers
 
             CurrentState = newState;
             GameEvents.RaiseGameStateChanged(newState);
+        }
+
+        private static T EnsureManager<T>(T existing, string objectName) where T : Component
+        {
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            T found = FindFirstObjectByType<T>(FindObjectsInactive.Include);
+            return found != null ? found : new GameObject(objectName).AddComponent<T>();
         }
     }
 }

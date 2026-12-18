@@ -85,8 +85,6 @@ namespace BlockOut.Network
         public LeaderboardEntry myStats;
     }
 
-    // --- WebSocket Ranked Messages ---
-
     [Serializable]
     public class WsBaseMessage
     {
